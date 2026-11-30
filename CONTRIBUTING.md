@@ -4,7 +4,7 @@ Thanks for helping improve MoonFeed. The project implements JSON Feed 1.1, RSS 2
 
 ## Requirements
 
-- MoonBit v0.10.14 or newer. Current local development is verified with v0.10.18, with an additional minimum-version check on v0.10.14; GitHub Actions records its actual toolchain.
+- MoonBit v0.10.14 or newer. Historical compatibility includes v0.10.14/v0.10.18/v0.10.22. Competition acceptance and Linux/Windows CI require RC1 or newer and currently pin compiler and core to 1.0.0-rc1+3c0520448; the minimum compatibility version is not the acceptance compiler.
 - Node.js for the JavaScript target tests and the repository CLI smoke tests.
 
 ## Set up and verify
@@ -27,7 +27,7 @@ The CLI is a MoonBit program run on Node.js. Its current smoke commands are list
 
 Use the v0.10.14 formatter for `moon fmt` and `moon fmt --check` while retaining that minimum: the v0.10.18 formatter automatically changes source `Int` to `Int32`, which v0.10.14 cannot parse. This is a formatter-version policy; builds and ordinary development use the current compiler, with no compatibility shim or package-format downgrade.
 
-`node scripts/verify.mjs` runs both targets, six examples and CLI positive/negative smoke tests. `node scripts/verify-registry.mjs <new-directory>` separately installs exact registry version 0.2.0 in a new consumer. Source-only improvements must not be described as already published. See [acceptance instructions](docs/FINAL_ACCEPTANCE.md) and the [proposal implementation table](docs/申报书功能实现对照表.md).
+`node scripts/verify.mjs` runs both targets, six examples and CLI positive/negative smoke tests. `node scripts/verify-registry.mjs <new-directory>` separately installs exact registry version 0.3.2 in a new consumer. Source-only improvements must not be described as already published. See [0.3.2 release instructions](docs/RELEASE_0.3.2.md) and the [proposal implementation table](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/申报书功能实现对照表.md).
 
 ## Tests and behavior changes
 

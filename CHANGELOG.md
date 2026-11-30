@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-- 0.3.2 candidate (not published): fix RFC 4287 XML content processing before generic text/*, preserving mixed markup and plain text restrictions.
-- Add four public API regressions (226 tests). Exclude historical local-path audit documents from future packages; keep their GitHub links. Add Windows CI alongside Linux and explicit wasm checks.
-- Preserve published 0.3.1/0.3.0 and main. No 0.3.2 tag or publication; missing historical 0.3.1 tag is reported without inventing one.
+No changes beyond the 0.3.2 release candidate below.
+
+## 0.3.2 — release candidate (unpublished)
+
+- Fix RFC 4287 XML content processing before generic text/*, including text/xml and text/*+xml; retain mixed markup and plain text restrictions. Four focused public API regressions bring the retained 222 cases to 226.
+- Exclude historical machine-path audit documents and application materials from future ZIPs; retain originals on GitHub. Audit archive contents and source hashes without publishing during CI.
+- Pin compiler and matching core to 1.0.0-rc1+3c0520448, with actual-version enforcement on Linux/Windows; cover default/JS/wasm check, test, build, six examples and CLI smoke.
+- Align exact registry installation checks with 0.3.2, including the repaired XML content path. Release availability and independent installation are not asserted until publishing succeeds.
+- Public APIs and historical minimum v0.10.14 remain compatible. RFC 4287 stays 25 PASS / 2 PARTIAL / 0 FAIL; this corrects the independent 0.3.1 result of 24/2/1 (A22). No complete-conformance claim. See [release notes](docs/RELEASE_0.3.2.md).
 
 ## 0.3.1 — 2026-11-24
 

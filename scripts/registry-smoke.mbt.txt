@@ -181,12 +181,33 @@ test "registry 0.3.1 related MIME inner type comparison is registration specific
 }
 
 ///|
-test "registry 0.3.1 private charset values retain case distinctions" {
+test "registry private charset values retain case distinctions" {
   match @moonfeed.parse_atom_document(registry_entry("<link href='a' type='application/x-private;charset=AbC'/><link href='b' type='application/x-private;CHARSET=abc'/>") ) {
     @moonfeed.AtomDocument::EntryDocument(entry) => {
       assert_eq(entry.metadata.links.length(), 2)
       assert_eq(entry.metadata.links[0].media_type, Some("application/x-private;charset=AbC"))
     }
     _ => fail("expected Entry Document")
+  }
+}
+
+///|
+test "registry 0.3.2 XML content precedence works in Feed and prefixed Entry" {
+  for media in ["text/xml", "TEXT/XML;charset=UTF-8", "text/example+xml"] {
+    let body = "<a:id>urn:installed-xml</a:id><a:title>XML</a:title><a:updated>2026-11-30T00:00:00Z</a:updated><a:author><a:name>A</a:name></a:author><a:content type='" + media + "'>before<v xmlns='urn:data'>XML &amp; body</v>after</a:content>"
+    let entry_xml = "<a:entry xmlns:a='http://www.w3.org/2005/Atom'>" + body + "</a:entry>"
+    match @moonfeed.parse_atom_document(entry_xml) {
+      @moonfeed.AtomDocument::EntryDocument(entry) => {
+        assert_eq(entry.content.unwrap().value, "beforeXML & bodyafter")
+        assert_eq(entry.content.unwrap().media_type, Some(media))
+        assert_eq(entry.content.unwrap().markup.length(), 3)
+      }
+      _ => fail("expected independent Entry")
+    }
+    let feed_xml = "<a:feed xmlns:a='http://www.w3.org/2005/Atom'><a:id>urn:installed-feed</a:id><a:title>Feed</a:title><a:updated>2026-11-30T00:00:00Z</a:updated><a:entry>" + body + "</a:entry></a:feed>"
+    match @moonfeed.parse_atom_document(feed_xml) {
+      @moonfeed.AtomDocument::FeedDocument(feed) => assert_eq(feed.entries[0].content.unwrap().value, "beforeXML & bodyafter")
+      _ => fail("expected Feed")
+    }
   }
 }

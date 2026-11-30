@@ -23,10 +23,17 @@ jobs:
       - name: Setup MoonBit
         uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
         with:
-          version: 'latest'
-          core-version: 'latest'
+          version: '1.0.0-rc1+3c0520448'
+          core-version: '1.0.0-rc1+3c0520448'
       - name: Toolchain versions
-        run: moon version --all
+        shell: pwsh
+        run: |
+          moon version --all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $compiler = (& moonc -v | Out-String).Trim()
+          if ($LASTEXITCODE -ne 0 -or $compiler -notmatch '^v1\.0\.0-rc1\+3c0520448(?:\s|$)') {
+            throw "Unexpected acceptance compiler: $compiler"
+          }
       - name: Check
         run: moon check
       - name: Test
@@ -34,23 +41,26 @@ jobs:
       - name: Build
         run: moon build
       - name: JavaScript target
+        shell: pwsh
         run: |
-          moon check --target js
-          moon test --target js
-          moon build --target js
+          foreach ($command in @('check', 'test', 'build')) {
+            moon $command --target js
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: WebAssembly target
+        shell: pwsh
         run: |
-          moon check --target wasm
-          moon test --target wasm
-          moon build --target wasm
+          foreach ($command in @('check', 'test', 'build')) {
+            moon $command --target wasm
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Run example
+        shell: pwsh
         run: |
-          moon run examples/basic
-          moon run examples/atom
-          moon run examples/jsonfeed
-          moon run examples/rss
-          moon run examples/atom_feed
-          moon run examples/errors
+          foreach ($example in @('basic', 'atom', 'jsonfeed', 'rss', 'atom_feed', 'errors')) {
+            moon run "examples/$example"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: CLI smoke tests
         run: |
           node scripts/verify.mjs --cli-only
