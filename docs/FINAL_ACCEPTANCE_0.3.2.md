@@ -85,7 +85,7 @@ moon add joanna/moonfeed@0.3.2
 
 复核发现此前临时 JSON 负例直接把多行字符串传给函数，会产生 RC1 弃用警告；README 四个相同写法的例子也受影响。只将这些使用方示例改为 `let input = ...` 后调用函数，原输入和断言均不变，没有隐藏警告或修改库逻辑。原始日志保留。当前 GitHub README 已修正；不可变 0.3.2 包中的准备快照未替换。
 
-从修正后的 README 提取四个完整 test 代码块，放入同一个新 registry 项目，和原 17 项集成用例共同运行：wasm-gc、JS、wasm 各 **21/21，失败 0，编译警告 0**。这是 17 个集成用例加 4 个文档示例的 21 个唯一测试，不能与 226 个库用例混算或按目标重复计数。Windows 初始化 README 符号链接权限提示与编译警告分别记录，未为此修改系统策略。
+从修正后的 README 提取四个完整 test 代码块，放入同一个新 registry 项目，和原 17 项集成用例共同运行：wasm-gc、JS、wasm 各 **21/21，失败 0，编译警告 0**。这是 17 个集成用例加 4 个文档示例的 21 个唯一测试，不能与 226 个库用例混算或按目标重复计数。Windows 初始化 README 符号链接权限提示与编译警告分别记录，未为此修改系统策略。修正提交 `523b8f5` 的 [Linux/Windows CI](https://github.com/jojochensmart-lab/moonfeed/actions/runs/46376503882) 均通过；官方 `moon search moonfeed` 也已重新返回 `joanna/moonfeed@0.3.2`。
 
 ## 正式发布与包一致性
 
@@ -133,7 +133,7 @@ moon add joanna/moonfeed@0.3.2
 | v0.3.2 注释 tag | 与精确发布 SHA 一致 |
 | CI | Linux/Windows 固定 RC1 全通过；发布后文档提交继续运行同一完整流程 |
 | 测试/六示例/CLI | 真实运行通过，有公开 CI 与复现脚本 |
-| 独立 registry 项目 | 三目标各 17/17，147 文件一致 |
+| 独立 registry 项目 | 17 项集成 + 4 项 README 示例，三目标各 21/21；147 文件一致 |
 | LICENSE / README / CHANGELOG | 完整，当前 GitHub 状态为 released |
 | 本报告 / 发布包审计 | 完整 / PASS |
 
