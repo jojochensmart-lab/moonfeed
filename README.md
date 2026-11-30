@@ -1,6 +1,8 @@
 # MoonFeed
 
-> 0.3.1 为安全与规范修复版本：XML 实体累计预算、声明校验、MIME 参数比较和跨工具链弃用警告修复；公开 API 兼容，最低 MoonBit v0.10.14。RFC 矩阵仍为 25 PASS / 2 PARTIAL，不宣称完整 RFC 4287；见 [0.3.1 发布说明](docs/RELEASE_0.3.1.md)。
+> 当前分支为 **0.3.2 候选修复，尚未发布**。它修复 Atom XML 媒体正文的处理优先级。下方 Mooncakes 安装仍为正式 0.3.1，不含该修复；详见 [发布后审计与候选说明](docs/POST_RELEASE_0.3.2_CANDIDATE.md)。
+
+> 0.3.1 为安全与规范修复版本：XML 实体累计预算、声明校验、MIME 参数比较和跨工具链弃用警告修复；公开 API 兼容，最低 MoonBit v0.10.14。发布时 RFC 矩阵记录为 25 PASS / 2 PARTIAL；本轮独立审计发现 A22 缺陷，正式包为 24 PASS / 2 PARTIAL / 1 FAIL，候选已修复。不宣称完整 RFC 4287；见 [0.3.1 发布说明](docs/RELEASE_0.3.1.md)。
 
 面向 MoonBit 生态的多格式 Feed 解析与规范化基础库，把 RSS、Atom 和 JSON Feed 转换为统一的 `Feed` / `FeedItem` 模型。
 
@@ -38,7 +40,7 @@ moon add joanna/moonfeed
 
 需要锁定版本复现时执行 `moon add joanna/moonfeed@0.3.1`。使用不带版本的安装命令后，应确认使用方 `moon.mod` 声明 `joanna/moonfeed@0.3.1`；验收脚本会检查这一点，再通过 registry 安装的公共 API 验证 RSS、XML 文档边界、Atom Feed/独立 Entry、JSON 附件、探测和日期。默认及 JS 目标都执行 check/test/build。
 
-**0.3.1 的版本边界**：0.3.0 的全部功能保留，另增加本轮实体安全、声明/MIME 和编译兼容修复。详见 [0.3.1 发布说明](docs/RELEASE_0.3.1.md)。以下为 0.3.0 功能基线：本版本汇集 RSS 可选 guid/link 修复、XML 文档边界校验、JSON Feed attachments、RSS namespace/语言修复、公共模型类型重导出和 CLI 改进。0.2.0 不包含这些增量，不能用它复验本次整改。发布内容、兼容性与复现命令见 [0.3.0 发布说明](docs/RELEASE_0.3.0.md)；源码及 registry 的独立验收步骤见 [FINAL_ACCEPTANCE](docs/FINAL_ACCEPTANCE.md)。
+**0.3.1 的版本边界**：0.3.0 的全部功能保留，另增加本轮实体安全、声明/MIME 和编译兼容修复。详见 [0.3.1 发布说明](docs/RELEASE_0.3.1.md)。以下为 0.3.0 功能基线：本版本汇集 RSS 可选 guid/link 修复、XML 文档边界校验、JSON Feed attachments、RSS namespace/语言修复、公共模型类型重导出和 CLI 改进。0.2.0 不包含这些增量，不能用它复验本次整改。发布内容、兼容性与复现命令见 [0.3.0 发布说明](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/RELEASE_0.3.0.md)；源码及 registry 的独立验收步骤见 [FINAL_ACCEPTANCE](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/FINAL_ACCEPTANCE.md)。
 
 也可以从 GitHub 源码运行和开发：
 
@@ -170,7 +172,7 @@ test {
 
 RSS 错误包括 `InvalidXml`、`UnsupportedRssVersion`、`MissingChannel`、channel 必填字段错误、`InvalidEnclosure` 和带字段路径的 `InvalidRequiredField`。
 
-例如 `<item><description>这是一条新闻正文</description></item>` 或仅有 `<title>` 的条目都能解析。共享 XML Reader 要求完整文档只有一个根元素，根外只允许 XML 空白、合法注释和处理指令；普通文本、CDATA、字符引用或第二个根元素会返回 XML 错误。`detect_format` 仍然只检查前缀，不能代替完整解析。专项测试见 [正式验收整改报告](docs/RSS20_FORMAL_ACCEPTANCE_FIX.md)；这些修复纳入 0.3.0，旧 0.2.0 不包含。
+例如 `<item><description>这是一条新闻正文</description></item>` 或仅有 `<title>` 的条目都能解析。共享 XML Reader 要求完整文档只有一个根元素，根外只允许 XML 空白、合法注释和处理指令；普通文本、CDATA、字符引用或第二个根元素会返回 XML 错误。`detect_format` 仍然只检查前缀，不能代替完整解析。专项测试见 [正式验收整改报告](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/RSS20_FORMAL_ACCEPTANCE_FIX.md)；这些修复纳入 0.3.0，旧 0.2.0 不包含。
 
 ## RSS Podcast extensions
 
@@ -291,7 +293,7 @@ moon tree
 - 0.3.0 包含：统一模型、JSON Feed 1.1 与附件、RSS 2.0 正式验收整改、Atom Feed/Entry、RSS Podcast 核心扩展、日期、CLI、六个示例及 180 项跨目标测试。
 - 当前优先：以申报承诺和实际用户输入驱动修复，维护回归/示例/安装证据；剩余 XML、MIME、email 规范边界见矩阵。DTD validity 验证不是当前 Feed 消费器的必需功能，不为矩阵全绿扩展成通用 XML 工具链；闰秒表继续人工维护。
 
-当前支持 JSON Feed 1.1、RSS 2.0 与 Atom 1.0。设计取舍见 [ARCHITECTURE](docs/ARCHITECTURE.md)。
+当前支持 JSON Feed 1.1、RSS 2.0 与 Atom 1.0。设计取舍见 [ARCHITECTURE](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/ARCHITECTURE.md)。
 
 ## License
 

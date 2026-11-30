@@ -443,6 +443,10 @@ fn strict_content(node : Node, path : String) -> AtomContent raise ParseError {
     ""
   } else if essence == "xhtml" {
     descendant_text(xhtml_div(node, path))
+  } else if essence.has_suffix("/xml") || essence.has_suffix("+xml") {
+    // RFC 4287 4.1.3.3: XML media processing (rule 4) precedes text/*
+    // (rule 5). In particular, text/xml may contain child elements.
+    descendant_text(node)
   } else if essence == "text" ||
     essence == "html" ||
     essence.has_prefix("text/") {

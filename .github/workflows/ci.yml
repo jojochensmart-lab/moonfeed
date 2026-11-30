@@ -2,7 +2,7 @@ name: MoonBit CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'codex/0.3.2-acceptance-fixes']
   pull_request:
   workflow_dispatch:
 
@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Checkout
@@ -31,8 +35,14 @@ jobs:
         run: moon build
       - name: JavaScript target
         run: |
+          moon check --target js
           moon test --target js
           moon build --target js
+      - name: WebAssembly target
+        run: |
+          moon check --target wasm
+          moon test --target wasm
+          moon build --target wasm
       - name: Run example
         run: |
           moon run examples/basic
@@ -44,3 +54,9 @@ jobs:
       - name: CLI smoke tests
         run: |
           node scripts/verify.mjs --cli-only
+      - name: Audit package without publishing
+        shell: pwsh
+        run: |
+          moon package
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./scripts/audit-release-package.ps1 -PackagePath _build/publish/joanna-moonfeed-0.3.2.zip -SourceRoot .

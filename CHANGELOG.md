@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-No additional unreleased changes.
+- 0.3.2 candidate (not published): fix RFC 4287 XML content processing before generic text/*, preserving mixed markup and plain text restrictions.
+- Add four public API regressions (226 tests). Exclude historical local-path audit documents from future packages; keep their GitHub links. Add Windows CI alongside Linux and explicit wasm checks.
+- Preserve published 0.3.1/0.3.0 and main. No 0.3.2 tag or publication; missing historical 0.3.1 tag is reported without inventing one.
 
 ## 0.3.1 — 2026-11-24
 

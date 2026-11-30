@@ -7,3 +7,12 @@ target/
 /docs/申报书final.md
 /docs/HACKATHON_RESUBMISSION_FINAL.md
 /docs/申报书功能实现对照表.md
+# Historical local audit documents stay on GitHub, outside distributable ZIPs.
+/docs/ARCHITECTURE.md
+/docs/FINAL_ACCEPTANCE.md
+/docs/FINAL_DELIVERY_AUDIT.md
+/docs/RELEASE_0.3.0.md
+/docs/RFC4287_REMAINING_GAPS_AUDIT.md
+/docs/RSS20_FORMAL_ACCEPTANCE_FIX.md
+/docs/终审申报补充说明.md
+/docs/HACKATHON_RESUBMISSION_2026_10.md
