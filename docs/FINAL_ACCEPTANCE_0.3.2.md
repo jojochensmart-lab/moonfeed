@@ -55,7 +55,7 @@
 | Atom 修复专项 | PASS | acceptance032_test.mbt 的四项：XML MIME 优先级、Feed/Entry、大小写/参数、markup、普通文本拒绝、明确限制和 MIME 等价；旧 namespace/XML Base/XHTML 回归仍在 |
 | 发布包审计 | PASS | 147 文件，必要源码/README/LICENSE/六示例完整；无禁发原稿、凭据签名、本机路径、.git 或构建缓存 |
 | registry 精确安装 | PASS | 官方 moon add joanna/moonfeed@0.3.2；全新项目，无 path/git/workspace 依赖 |
-| 独立功能集成 | 三目标各 17/17，失败 0 | 仓库脚本 15 项 + 临时项目两项 JSON 错误；各目标 check/test/build 通过 |
+| 独立功能集成 | 原 17 项保留，另加入 4 个 README 示例，三目标各 21/21，失败 0 | 新项目精确 registry 安装；每目标 check/test/build 通过，编译警告 0 |
 | 安装文件完整性 | PASS | 147 个安装文件与上传 ZIP 逐字节一致，缺失/不一致 0 |
 
 **226 是同一组唯一测试在三个目标分别通过，不是 678 个独立用例；17 也不是 51 个独立用例。** 原 222 项保留；新增四项不是通过删除或减弱旧断言获得。19 份生成接口无语义差异，公开 API/model/error variants 保持兼容；历史 v0.10.14/v0.10.18/v0.10.22 的三目标 226/226 是另外的兼容证据，不代替 RC1 验收。
@@ -75,6 +75,17 @@ moon add joanna/moonfeed@0.3.2
 从 GitHub 源码执行 `node scripts/verify-registry.mjs <新的仓库外目录>` 可复现 15 项公开 API smoke 和三个目标的 check/test/build。它涵盖 JSON Feed 字段/附件、RSS enclosure/仅正文/可选 ID/多条目、Atom Feed/独立前缀 Entry、text/xml/text/*+xml 的内容、XML Base、namespace、XML 非法结构、实体预算、MIME 规则、探测、日期和不支持格式的 typed error。
 
 本轮又只在临时使用方加入两项负例（无需变更发布包）：在测试导入中加入 `joanna/moonfeed/src/jsonfeed` 和 `moonbitlang/core/test` 后，断言 `{` 返回 `InvalidJson`，以及合法 JSON 缺少 title 返回 `MissingField("$.title")`。与原 15 项一起三个目标各 17/17。临时项目代码/完整日志保存在本地审计目录，不混入正式源码。
+
+
+### 发布后重复任务复核：README 示例
+
+再次 fetch 后，确认正式发布已存在，未执行 publish、未重新创建或移动标签。重新从 v0.3.2 提取源码：RC1 三目标仍各 226/226，六示例/CLI 通过；官方 package 再次得到 147 文件、211008 bytes 与同一个 BF1E3060… checksum。最新 main 的额外改动继续仅为文档。
+
+新建的仓库外使用方仍精确安装 registry 0.3.2。这次安装日志为 `Using cached joanna/moonfeed@0.3.2`；明确不是无缓存网络下载测试。缓存中的全部 147 文件与官方索引所指 archive 逐字节对应，不使用库源码副本或 path/workspace 依赖。
+
+复核发现此前临时 JSON 负例直接把多行字符串传给函数，会产生 RC1 弃用警告；README 四个相同写法的例子也受影响。只将这些使用方示例改为 `let input = ...` 后调用函数，原输入和断言均不变，没有隐藏警告或修改库逻辑。原始日志保留。当前 GitHub README 已修正；不可变 0.3.2 包中的准备快照未替换。
+
+从修正后的 README 提取四个完整 test 代码块，放入同一个新 registry 项目，和原 17 项集成用例共同运行：wasm-gc、JS、wasm 各 **21/21，失败 0，编译警告 0**。这是 17 个集成用例加 4 个文档示例的 21 个唯一测试，不能与 226 个库用例混算或按目标重复计数。Windows 初始化 README 符号链接权限提示与编译警告分别记录，未为此修改系统策略。
 
 ## 正式发布与包一致性
 

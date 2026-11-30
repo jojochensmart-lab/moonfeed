@@ -4,6 +4,8 @@
 
 No additional unreleased runtime changes. Post-publication documentation confirms the immutable 0.3.2 release.
 
+- Documentation: use let-bound inputs in four README examples to avoid RC1 multiline-string deprecation. Independently compile those examples against registry 0.3.2 alongside the retained 17 integration cases (21 per target, zero compiler warnings). The published ZIP and tag remain unchanged.
+
 ## 0.3.2 — 2026-11-30
 
 - Fix RFC 4287 XML content processing before generic text/*, including text/xml and text/*+xml; retain mixed markup and plain text restrictions. Four focused public API regressions bring the retained 222 cases to 226.

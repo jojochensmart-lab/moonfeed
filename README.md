@@ -121,9 +121,9 @@ let feed = @moonfeed.parse(input)
 
 ```moonbit
 test {
-  let feed = @moonfeed.parse_json_feed(
+  let input =
     #|{"version":"https://jsonfeed.org/version/1.1","title":"News","items":[]}
-  )
+  let feed = @moonfeed.parse_json_feed(input)
   assert_eq(feed.title, "News")
 }
 ```
@@ -132,9 +132,9 @@ test {
 
 ```moonbit
 test {
-  let feed = @moonfeed.parse_rss(
+  let input =
     #|<rss version="2.0"><channel><title>News</title><link>https://example.org/</link><description>Updates</description></channel></rss>
-  )
+  let feed = @moonfeed.parse_rss(input)
   assert_eq(feed.title, "News")
   assert_eq(feed.home_page_url, Some("https://example.org/"))
 }
@@ -219,9 +219,9 @@ let duration = first_episode.duration_in_seconds
 
 ```moonbit
 test {
-  let document = @moonfeed.parse_atom_document(
+  let input =
     #|<entry xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.org/news/"><id>urn:entry:demo</id><title>MoonFeed</title><updated>2026-10-20T12:00:00Z</updated><author><name>MoonBit</name></author><link href="../article"/><content>Hello</content></entry>
-  )
+  let document = @moonfeed.parse_atom_document(input)
   match document {
     @moonfeed.AtomDocument::EntryDocument(entry) => {
       assert_eq(entry.metadata.id, Some("urn:entry:demo"))
@@ -263,9 +263,9 @@ test {
 
 ```moonbit
 test {
-  let feed = @moonfeed.parse_atom(
+  let input =
     #|<feed xmlns="http://www.w3.org/2005/Atom"><id>urn:news</id><title>News</title><updated>2026-10-01T12:00:00Z</updated><entry><id>post-1</id><title>First post</title><updated>2026-10-01T12:00:00Z</updated><summary>Hello</summary></entry></feed>
-  )
+  let feed = @moonfeed.parse_atom(input)
   assert_eq(feed.items[0].id, "post-1")
 }
 ```
