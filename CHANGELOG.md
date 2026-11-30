@@ -2,14 +2,14 @@
 
 ## Unreleased
 
-No changes beyond the 0.3.2 release candidate below.
+No additional unreleased runtime changes. Post-publication documentation confirms the immutable 0.3.2 release.
 
-## 0.3.2 — release candidate (unpublished)
+## 0.3.2 — 2026-11-30
 
 - Fix RFC 4287 XML content processing before generic text/*, including text/xml and text/*+xml; retain mixed markup and plain text restrictions. Four focused public API regressions bring the retained 222 cases to 226.
 - Exclude historical machine-path audit documents and application materials from future ZIPs; retain originals on GitHub. Audit archive contents and source hashes without publishing during CI.
 - Pin compiler and matching core to 1.0.0-rc1+3c0520448, with actual-version enforcement on Linux/Windows; cover default/JS/wasm check, test, build, six examples and CLI smoke.
-- Align exact registry installation checks with 0.3.2, including the repaired XML content path. Release availability and independent installation are not asserted until publishing succeeds.
+- Align exact registry installation checks with 0.3.2, including the repaired XML content path. Published successfully once under joanna; registry checksum matches the audited archive, and an independent registry consumer passes 17 tests on wasm-gc, JS and wasm.
 - Public APIs and historical minimum v0.10.14 remain compatible. RFC 4287 stays 25 PASS / 2 PARTIAL / 0 FAIL; this corrects the independent 0.3.1 result of 24/2/1 (A22). No complete-conformance claim. See [release notes](docs/RELEASE_0.3.2.md).
 
 ## 0.3.1 — 2026-11-24

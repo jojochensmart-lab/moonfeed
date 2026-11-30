@@ -1,6 +1,6 @@
 # MoonFeed
 
-> **0.3.2 candidate / unpublished（发布前源码快照）**。本次比赛验收与 CI 使用 **moonc 1.0.0-rc1+3c0520448**。0.3.2 修复 Atom XML MIME 正文优先级并加强发布审计；发布状态与安装证据见 [0.3.2 发布说明](docs/RELEASE_0.3.2.md)。未发布前不能从 registry 安装本候选，正式旧版仍为 0.3.1。
+> **0.3.2 released** — 已于 2026-11-30 正式发布至 [Mooncakes](https://mooncakes.io/docs/joanna/moonfeed%400.3.2)，并通过全新 registry 项目的三目标公共 API 验证。本次比赛验收及 CI 固定使用 **moonc 1.0.0-rc1+3c0520448**。详见 [最终验收报告](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/FINAL_ACCEPTANCE_0.3.2.md)。
 
 面向 MoonBit 生态的多格式 Feed 解析与规范化基础库，把 RSS、Atom 和 JSON Feed 转换为统一的 `Feed` / `FeedItem` 模型。
 
@@ -17,7 +17,7 @@
 | Auto detection | supported |
 | Date normalization | supported；保留原始字符串并提供 UTC Unix 秒 |
 | CLI | supported |
-| 模块版本 | 0.3.2 candidate / unpublished；正式 registry 仍为 0.3.1 |
+| Mooncakes 模块版本 | [joanna/moonfeed@0.3.2 — released](https://mooncakes.io/docs/joanna/moonfeed%400.3.2) |
 
 ## Requirements
 
@@ -30,15 +30,15 @@
 
 ## 安装与运行
 
-0.3.2 尚未正式发布。**发布成功后**，在独立使用方项目中执行精确安装命令：
+0.3.2 已正式发布。在独立使用方项目中执行精确安装命令：
 
 ```sh
 moon add joanna/moonfeed@0.3.2
 ```
 
-随后在 `moon.pkg` 中添加 `import { "joanna/moonfeed" }`。不带版本的 `moon add joanna/moonfeed` 会选择 registry 的最新正式版本，必须检查使用方 `moon.mod`；不能用旧 0.3.1 复验本次 XML content 修复。独立复现脚本 `node scripts/verify-registry.mjs <全新目录>` 精确安装 0.3.2，验证三目标及四种文档入口，发布前运行会真实失败。
+随后在 `moon.pkg` 中添加 `import { "joanna/moonfeed" }`。不带版本的 `moon add joanna/moonfeed` 会选择 registry 的最新正式版本，必须检查使用方 `moon.mod`；不能用旧 0.3.1 复验本次 XML content 修复。独立复现脚本 `node scripts/verify-registry.mjs <全新目录>` 精确安装 0.3.2，验证三目标及四种文档入口，现已从 registry 实际安装通过。
 
-0.3.2 保留 0.3.1 的实体预算、声明/MIME 安全修复和公开 API，修正 `text/xml` / `text/*+xml` 的标准处理顺序。原始 0.3.1 的独立审计是 24 PASS / 2 PARTIAL / 1 FAIL（A22）；本候选恢复 25 / 2 / 0。见 [0.3.2 发布说明](docs/RELEASE_0.3.2.md)；[候选发现记录](docs/POST_RELEASE_0.3.2_CANDIDATE.md)是发布前历史记录，不代表未来的 registry 状态。
+0.3.2 保留 0.3.1 的实体预算、声明/MIME 安全修复和公开 API，修正 `text/xml` / `text/*+xml` 的标准处理顺序。原始 0.3.1 的独立审计是 24 PASS / 2 PARTIAL / 1 FAIL（A22）；0.3.2 恢复 25 / 2 / 0。见 [0.3.2 发布说明](docs/RELEASE_0.3.2.md)；[候选发现记录](docs/POST_RELEASE_0.3.2_CANDIDATE.md)是发布前历史记录，不代表当前 registry 状态。
 
 也可以从 GitHub 源码运行和开发：
 
@@ -307,7 +307,7 @@ moon package
 
 源码验收脚本执行默认和 JS 目标、六个示例及 CLI 正反例；CI 另显式执行 wasm，并对官方生成的 ZIP 运行 `scripts/audit-release-package.ps1`。全新 registry 使用方由 `node scripts/verify-registry.mjs <全新目录>` 验证，不使用 path/GitHub 依赖或 workspace。
 
-0.3.2 保留原 222 项，新增四项公共 API 回归，共 226 项；最终实际测试结果与提交 SHA 以对应 CI 记录及交付报告为准。旧 v0.10.14 / v0.10.18 / v0.10.22 的三目标 226/226 是历史兼容证据，不替代此次 RC1 复验。使用 v0.10.14 `moon fmt` / `moon fmt --check`，避免新版格式器自动迁移 `Int`；`moon info` 后检查 `.mbti` 变化。
+0.3.2 保留原 222 项，新增四项公共 API 回归，共 226 项；固定 RC1 的三目标均为 226/226、0 编译警告；Linux/Windows CI 全部通过。全新 registry 项目先通过脚本 15 项，再追加两项 JSON 错误用例，三目标各 17/17；这是同一组测试的跨目标运行，不是 678 或 51 个独立用例。发布 SHA 和 CI 链接见最终报告。旧 v0.10.14 / v0.10.18 / v0.10.22 的三目标 226/226 是历史兼容证据，不替代此次 RC1 复验。使用 v0.10.14 `moon fmt` / `moon fmt --check`，避免新版格式器自动迁移 `Int`；`moon info` 后检查 `.mbti` 变化。
 
 RFC 4287 保留 25 PASS / 2 PARTIAL / 0 FAIL（A05 XML 输入覆盖、A20 任意注册 MIME 参数语义），不宣称完整符合。历史报告保留其日期与旧计数，不冒充当前正式版结果。
 
