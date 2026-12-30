@@ -27,6 +27,10 @@ assert.ok(!existsSync(path.join(project, 'moon.work')), 'Consumer must not use a
 writeFileSync(path.join(project, 'moon.pkg'), 'import { "joanna/moonfeed", "joanna/moonfeed/src/atom", "joanna/moonfeed/src/rss", "moonbitlang/core/test" } for "test"\n');
 const smoke = readFileSync(new URL("./registry-smoke.mbt.txt", import.meta.url), "utf8");
 writeFileSync(path.join(project, 'smoke_test.mbt'), smoke);
+const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const examples = [...readme.matchAll(/```mbt check\r?\n([\s\S]*?)```/g)].map(match => match[1]);
+assert.equal(examples.length, 5, 'All five current README examples must compile against the actual registry package');
+writeFileSync(path.join(project, 'readme_test.mbt'), examples.join('\n'));
 for (const target of ['wasm', 'wasm-gc', 'js']) {
   for (const command of ['check', 'test', 'build']) run([command, '--target', target], project);
 }

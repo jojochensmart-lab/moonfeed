@@ -7,6 +7,30 @@ test "registry JSON Feed through unified public API" {
 }
 
 ///|
+test "registry December namespace-safe Podcast with arbitrary prefix" {
+  let feed = @moonfeed.parse_podcast_rss("<rss version='2.0'><channel xmlns:p='http://www.itunes.com/dtds/podcast-1.0.dtd'><title>Show</title><link>https://example.org/</link><description>D</description><p:author>Host</p:author><item><description>Body</description><p:duration>2:03</p:duration></item></channel></rss>")
+  assert_eq(feed.show.author, Some("Host"))
+  assert_eq(feed.episodes[0].duration_in_seconds, Some(123.0))
+  assert_eq(feed.feed.items[0].id, "")
+  let rejected = try { ignore(@moonfeed.parse_rss("<rss version='2.0'><channel><title>N</title><link>u</link><description>D</description><p:bad/></channel></rss>")); false } catch { _ => true }
+  assert_true(rejected)
+}
+
+///|
+test "registry December singular author compatibility" {
+  let feed = @moonfeed.parse_json_feed("{\"version\":\"https://jsonfeed.org/version/1.1\",\"title\":\"Legacy\",\"author\":{\"name\":\"A\"},\"items\":[{\"id\":\"one\",\"content_text\":\"B\"}]}")
+  assert_eq(feed.authors[0].name, Some("A"))
+  assert_eq(feed.items[0].authors[0].name, Some("A"))
+}
+
+///|
+test "registry December registered JSON charset alternate equivalence" {
+  let input = "<entry xmlns='http://www.w3.org/2005/Atom'><id>urn:e</id><title>E</title><updated>2026-12-30T10:30:00Z</updated><author><name>A</name></author><content>Body</content><link href='https://example.org/one' type='application/json'/><link href='https://example.org/two' type='application/json;charset=UTF-8'/></entry>"
+  let error = @test.expect_error(() => @moonfeed.parse_atom_document(input))
+  assert_true(error is @atom.InvalidRequiredField(_, _))
+}
+
+///|
 test "registry RSS and XML enclosure are included" {
   let feed = @moonfeed.parse_rss("<rss version=\"2.0\"><channel><title>RSS</title><link>https://example.org/</link><description>D</description><item><guid>one</guid><description>Text &amp; XML</description><enclosure url=\"audio\" type=\"audio/mpeg\" length=\"42\"/></item></channel></rss>")
   assert_eq(feed.items[0].id, "one")

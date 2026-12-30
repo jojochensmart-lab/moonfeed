@@ -31,7 +31,7 @@ This is a technical evidence report. Personal application originals are neither 
 - `node scripts/verify-targets.mjs wasm-gc wasm js`: debug/release check/test/build, each 247/247, warnings denied; all six examples pass on all three targets.
 - `node scripts/verify.mjs --cli-only`: positive/negative, optional RSS identity, malformed document boundaries, entities, invalid UTF-8 and version/output assertions PASS.
 - `node scripts/build-playground.mjs` and `node scripts/verify-playground.mjs`: actual compiled parser, all formats in auto/manual mode, namespace-correct Podcast duration, invalid trailing XML, exact UInt64 output and inert HTML PASS.
-- Native type-check locally passed. Runtime validation on this Windows machine is blocked by no installed C compiler; it is not counted as a native runtime pass. Native Linux/macOS CI must succeed before delivery. A native file-I/O CLI is not claimed.
+- Native type-check locally passed. A pre-existing MinGW GCC 4.9.2 was later found, but cannot compile the RC3 runtime's current Windows APIs. This is not counted as a native runtime pass. Native Linux/macOS CI must succeed before delivery. A native file-I/O CLI is not claimed.
 - `moon tree`: no third-party dependencies. Official `moon package` and byte-by-byte source audit passed before commit. Final release ZIP count/hash will be recorded after the release-source snapshot is finalized.
 
 ## Standards and remaining work

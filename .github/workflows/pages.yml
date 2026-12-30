@@ -42,3 +42,13 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Verify deployed public UI in Chromium
+        env:
+          PLAYGROUND_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          npm install --prefix _build/browser-tests --no-audit --no-fund playwright@1.66.1
+          _build/browser-tests/node_modules/.bin/playwright install --with-deps chromium
+          node scripts/verify-playground-browser.cjs
