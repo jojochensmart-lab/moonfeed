@@ -23,7 +23,7 @@ pub fn DateTime::to_repr(self : DateTime) -> @debug.Repr {
 
 ///|
 /// Compare normalized UTC instants, ignoring source spelling and timezone offset.
-pub fn DateTime::compare(self : DateTime, other : DateTime) -> Int {
+pub fn DateTime::compare(self : DateTime, other : DateTime) -> Int32 {
   if self.unix_seconds < other.unix_seconds {
     -1
   } else if self.unix_seconds > other.unix_seconds {

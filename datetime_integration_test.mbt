@@ -62,7 +62,7 @@ test "invalid required Atom updated returns typed datetime error" {
       false
     } catch {
       @moonfeed.Atom(
-        @atom.InvalidDateTime("feed.updated", @datetime.InvalidDay)
+        @atom.InvalidDateTime("feed.updated", @datetime.InvalidDay),
       ) => true
       _ => false
     },
@@ -75,7 +75,7 @@ test "invalid required Atom updated returns typed datetime error" {
       false
     } catch {
       @moonfeed.Atom(
-        @atom.InvalidDateTime("feed.entry[0].updated", @datetime.InvalidDay)
+        @atom.InvalidDateTime("feed.entry[0].updated", @datetime.InvalidDay),
       ) => true
       _ => false
     },

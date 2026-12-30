@@ -94,7 +94,7 @@ fn doc(input : String) -> Node raise ParseError {
 fn document_tree(
   input : String,
   document_uri : String?,
-  strict_declaration? : Bool = false,
+  strict_declaration~ : Bool = false,
 ) -> Node raise ParseError {
   let reader = @xmlmini.NamespaceReader::from_string(input, strict_declaration~)
   let stack : Array[Node] = []
@@ -356,7 +356,7 @@ fn link_values(
 ///|
 fn entry(
   node : Node,
-  index : Int,
+  index : Int32,
   feed_authors : Array[@model.Author],
 ) -> @model.FeedItem raise ParseError {
   let path = "feed.entry[\{index}]"

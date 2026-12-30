@@ -1,72 +1,62 @@
 name: MoonBit CI
-
 on:
   push:
-    branches: [main, 'codex/0.3.2-acceptance-fixes']
+    branches: [main, 'codex/december-acceptance']
   pull_request:
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   verify:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - name: Setup MoonBit
-        uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
         with:
-          version: '1.0.0-rc1+3c0520448'
-          core-version: '1.0.0-rc1+3c0520448'
-      - name: Toolchain versions
+          version: '1.0.0-rc3+59b6157b9'
+          core-version: '1.0.0-rc3+59b6157b9'
+      - name: Verify actual compiler and matching core
         shell: pwsh
         run: |
           moon version --all
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $compiler = (& moonc -v | Out-String).Trim()
-          if ($LASTEXITCODE -ne 0 -or $compiler -notmatch '^v1\.0\.0-rc1\+3c0520448(?:\s|$)') {
+          if ($LASTEXITCODE -ne 0 -or $compiler -notmatch '^v1\.0\.0-rc3\+59b6157b9(?:\s|$)') {
             throw "Unexpected acceptance compiler: $compiler"
           }
-      - name: Check
-        run: moon check
-      - name: Test
-        run: moon test
-      - name: Build
-        run: moon build
-      - name: JavaScript target
-        shell: pwsh
+      - name: Debug and release, three portable targets and six examples
+        run: node scripts/verify-targets.mjs wasm-gc wasm js
+      - name: CLI positive and negative smoke
+        run: node scripts/verify.mjs --cli-only
+      - name: Browser parser and exact JSON smoke
         run: |
-          foreach ($command in @('check', 'test', 'build')) {
-            moon $command --target js
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-      - name: WebAssembly target
-        shell: pwsh
-        run: |
-          foreach ($command in @('check', 'test', 'build')) {
-            moon $command --target wasm
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-      - name: Run example
-        shell: pwsh
-        run: |
-          foreach ($example in @('basic', 'atom', 'jsonfeed', 'rss', 'atom_feed', 'errors')) {
-            moon run "examples/$example"
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-      - name: CLI smoke tests
-        run: |
-          node scripts/verify.mjs --cli-only
-      - name: Audit package without publishing
+          node scripts/build-playground.mjs
+          node scripts/verify-playground.mjs
+      - name: Audit actual publication ZIP
         shell: pwsh
         run: |
           moon package
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./scripts/audit-release-package.ps1 -PackagePath _build/publish/joanna-moonfeed-0.3.2.zip -SourceRoot .
+          $metadata = Get-Content moon.mod -Raw
+          $version = [regex]::Match($metadata, '(?m)^version\s*=\s*"([^"]+)"').Groups[1].Value
+          ./scripts/audit-release-package.ps1 -PackagePath "_build/publish/joanna-moonfeed-$version.zip" -SourceRoot .
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: hustcer/setup-moonbit@9199da0ab63ea0c0bab1dc15f03d76e17ed4f75f # v1.22
+        with:
+          version: '1.0.0-rc3+59b6157b9'
+          core-version: '1.0.0-rc3+59b6157b9'
+      - name: Native library debug/release and six examples
+        run: node scripts/verify-targets.mjs native

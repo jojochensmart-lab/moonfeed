@@ -8,11 +8,13 @@
 - `src/jsonfeed`: JSON decoding, supported-field validation, and normalization.
 - `src/rss`: RSS XML event consumption, RSS-specific raw types, typed validation, and normalization.
 - `src/atom`: Atom 1.0 XML event consumption, field validation, and normalization.
+- `src/output`: shared normalized JSON serialization for CLI and browser, retaining exact integer lexemes.
+- `playground/bridge`: real MoonBit foreign-library ESM frontend; `playground/web` is a static UI using a disposable Worker, never a second feed parser.
 - `examples/basic`: executable JSON Feed example with typed error handling.
 - `cli`: Node.js-hosted executable frontend for detect, inspect, and normalized JSON output; it delegates parsing to the public unified entry point.
 - `fixtures/jsonfeed`, `fixtures/rss`, and `fixtures/malformed`: small inputs used by tests and review.
 
-RSS and Atom XML parsing use MoonFeed internal package `src/xmlmini`; it is not re-exported as a standalone XML library. `moon.mod` has no non-core XML dependency. The project minimum is MoonBit v0.10.14; current local verification uses moon 0.1.20261028 / moonc v0.10.18. CI uses the official latest channel and records the actual installed versions.
+RSS and Atom XML parsing share `src/xmlmini.NamespaceReader`; names are expanded once using scoped namespace URI/local name rules. Podcast's canonical Apple URI is recognized regardless of prefix/default binding; unqualified core RSS attributes cannot be impersonated by foreign attributes. `moon.mod` has no non-core dependency. Development/acceptance compiler and core are pinned to `1.0.0-rc3+59b6157b9`, CLI `0.1.20261218`. Earlier minimum/toolchain records below are historical. Native library/examples are verified on Linux/macOS; the Node CLI remains the supported file-I/O interface.
 
 ## CLI data flow
 

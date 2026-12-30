@@ -1,0 +1,18 @@
+// Generated file, DON'T EDIT IT
+package "joanna/moonfeed/src/output"
+
+import {
+  "joanna/moonfeed/src/model",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn feed_json(@model.Feed) -> @json.Json
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

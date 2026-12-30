@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — 2026-12-30
+
+- Recognize RSS/Podcast extension elements by namespace URI and local name using the shared NamespaceReader; reject undeclared prefixes, duplicate expanded attributes and invalid namespace declarations.
+- Accept JSON Feed 1.1 singular author fallback while preserving authors-array precedence and inheritance.
+- Apply application/json's registered no-effect charset semantics without changing private MIME parameter comparisons.
+- Add bounded XML line/column/context diagnostics to CLI and browser errors without changing typed error payloads.
+- Add a static MoonFeed Playground powered by the compiled MoonBit parser, with file/text input, auto/manual format, exact JSON copy/download and safe inert HTML display.
+- Share the existing JSON serializer between CLI and Playground; preserve exact UInt64 output.
+- Pin compiler/core to 1.0.0-rc3+59b6157b9; add debug/release, macOS and native library CI plus CI-gated GitHub Pages deployment.
+- Retain the explicit RFC audit limits: 25 PASS / 2 PARTIAL / 0 FAIL. No external XML resources or third-party parser dependency added.
+
 ## Unreleased
 
 No additional unreleased runtime changes. Post-publication documentation confirms the immutable 0.3.2 release.

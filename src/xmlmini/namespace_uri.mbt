@@ -30,7 +30,7 @@ fn uri_component_char(c : Char) -> Bool {
 }
 
 ///|
-fn valid_scheme(a : Array[Char], start : Int, end : Int) -> Bool {
+fn valid_scheme(a : Array[Char], start : Int32, end : Int32) -> Bool {
   if start >= end || !uri_alpha(a[start]) {
     return false
   }
@@ -44,7 +44,7 @@ fn valid_scheme(a : Array[Char], start : Int, end : Int) -> Bool {
 }
 
 ///|
-fn valid_reg_name(a : Array[Char], start : Int, end : Int) -> Bool {
+fn valid_reg_name(a : Array[Char], start : Int32, end : Int32) -> Bool {
   let mut i = start
   while i < end {
     if uri_unreserved(a[i]) || uri_sub_delim(a[i]) {
@@ -62,7 +62,7 @@ fn valid_reg_name(a : Array[Char], start : Int, end : Int) -> Bool {
 }
 
 ///|
-fn valid_authority(a : Array[Char], start : Int, end : Int) -> Bool {
+fn valid_authority(a : Array[Char], start : Int32, end : Int32) -> Bool {
   let mut at = -1
   for i = start; i < end; i = i + 1 {
     if a[i] == '@' {

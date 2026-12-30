@@ -17,7 +17,7 @@ priv struct IriParts {
 }
 
 ///|
-fn chars_span(chars : Array[Char], start : Int, end : Int) -> String {
+fn chars_span(chars : Array[Char], start : Int32, end : Int32) -> String {
   let out = StringBuilder()
   for i = start; i < end; i = i + 1 {
     out.write_char(chars[i])

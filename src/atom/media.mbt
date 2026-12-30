@@ -15,7 +15,7 @@ fn token_char(c : Char) -> Bool {
 fn header_characters(
   a : Array[Char],
   path : String,
-  allow_del? : Bool = false,
+  allow_del~ : Bool = false,
 ) -> Unit raise ParseError {
   for i, c in a {
     if (c.to_int() > 0x7E && !(allow_del && c.to_int() == 0x7F)) ||
@@ -39,9 +39,9 @@ fn header_characters(
 ///|
 fn mime_token(
   a : Array[Char],
-  start : Int,
+  start : Int32,
   path : String,
-) -> (String, Int) raise ParseError {
+) -> (String, Int32) raise ParseError {
   let begin = mail_cfws(a, start, path)
   let mut end = begin
   while end < a.length() && token_char(a[end]) {
@@ -153,6 +153,18 @@ fn parse_media_type(
       token
     }
     let key = name.to_lower()
+    // RFC 8259 section 11: application/json has no charset parameter and
+    // adding one has no effect on compliant recipients. This registration
+    // exception must not spread to +json/private types or other parameters.
+    if essence == "application/json" && key == "charset" {
+      continue
+    }
+    // RFC 8259 section 11: application/json has no charset parameter and
+    // adding one has no effect on compliant recipients. This registration
+    // exception must not spread to +json/private types or other parameters.
+    if essence == "application/json" && key == "charset" {
+      continue
+    }
     let parameter = if essence == "multipart/related" {
       if ["type", "boundary", "start", "start-info"].contains(key) &&
         parameters.any(pair => pair.0 == key) {

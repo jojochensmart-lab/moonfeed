@@ -73,7 +73,7 @@ test "declarations distinguish forbidden parameter positions from unsupported us
       xml_events("<!DOCTYPE x [<!ENTITY % p 'v'><!ENTITY e '%p;'>]><x/>")
     })
     is @xmlmini.Malformed(
-      "parameter entity reference inside internal declaration is forbidden"
+      "parameter entity reference inside internal declaration is forbidden",
     ),
   )
   assert_true(

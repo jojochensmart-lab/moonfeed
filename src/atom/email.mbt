@@ -3,9 +3,9 @@
 // Quoted-pair line breaks are consumed separately in their lexical context.
 fn mail_fws(
   a : Array[Char],
-  start : Int,
+  start : Int32,
   path : String,
-) -> Int raise ParseError {
+) -> Int32 raise ParseError {
   let mut pos = start
   while pos < a.length() {
     if a[pos] == ' ' || a[pos] == '\t' {
@@ -29,9 +29,9 @@ fn mail_fws(
 ///|
 fn mail_cfws(
   a : Array[Char],
-  start : Int,
+  start : Int32,
   path : String,
-) -> Int raise ParseError {
+) -> Int32 raise ParseError {
   let mut pos = start
   while pos < a.length() {
     if a[pos] == ' ' || a[pos] == '\t' || a[pos] == '\r' || a[pos] == '\n' {
@@ -76,10 +76,10 @@ fn mail_atom(c : Char) -> Bool {
 ///|
 fn mail_word(
   a : Array[Char],
-  start : Int,
+  start : Int32,
   quoted : Bool,
   path : String,
-) -> Int raise ParseError {
+) -> Int32 raise ParseError {
   let mut pos = mail_cfws(a, start, path)
   if quoted && pos < a.length() && a[pos] == '"' {
     pos += 1

@@ -1,5 +1,13 @@
 # RFC 4287 Atom compatibility audit
 
+## December 0.4.0 review
+
+Current source retains **25 PASS / 2 PARTIAL / 0 FAIL**. The remaining broad A05/A20 rows are deliberately not promoted. The shared namespace reader now also protects RSS/Podcast; independent December tests cover scoped Atom base/lang/source, XML/Base64 and extension isolation. Registered `application/json` equivalence ignores ineffective charset parameters under RFC 8259 §11; private types/other opaque values remain distinct (`src/atom/december_media_wbtest.mbt`). Core typed errors are unchanged; CLI/browser can add a bounded normalized-cursor diagnostic.
+
+For A05, XML 1.0 §§4.4.2/4.4.8 require replacement semantics for supported entities, but extending text entities to parse nested markup or parameter entities needs parser-state and budget accounting across expansion. Those legal XML forms remain unsupported with explicit errors. External entity/DTD retrieval stays prohibited as a security policy; this must not be represented as full XML/Atom conformance. Existing independent entity-budget, cycles, forward references and declaration tests are retained. No unsafe expansion is added merely to close the matrix.
+
+For A20, RFC 2045 §5.1 and RFC 4287 §4.2.7 make registered parameter semantics relevant. JSON's documented charset exception is finite and tested; unknown registrations, aliases/defaults and specialized semantics are still not universal. Preserve PARTIAL rather than inventing general equivalence. Compiler/core evidence now uses actual RC3; older audit sections below preserve release history.
+
 > Candidate audit: 0.3.1 independently fails A22 for text/xml content precedence (24 PASS / 2 PARTIAL / 1 FAIL). Released 0.3.2 fixes it and adds four tests (226 total), restoring A22 within its stated scope. A05 and A20 remain PARTIAL. See POST_RELEASE_0.3.2_CANDIDATE.md; historical counts below describe prior delivery, not the new independent result.
 
 The final target is parsing and semantic processing of both RFC 4287 Feed Documents and standalone Entry Documents. This is an implementation audit, not a claim of full conformance. PASS means the narrowly stated requirement has implementation and test evidence; PARTIAL and FAIL identify remaining work.

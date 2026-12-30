@@ -1,5 +1,5 @@
 ///|
-fn digit(ch : Char) -> Int? {
+fn digit(ch : Char) -> Int32? {
   match ch {
     '0' => Some(0)
     '1' => Some(1)
@@ -16,7 +16,7 @@ fn digit(ch : Char) -> Int? {
 }
 
 ///|
-fn number(chars : Array[Char], start : Int, end : Int) -> Int? {
+fn number(chars : Array[Char], start : Int32, end : Int32) -> Int32? {
   if start >= end || start < 0 || end > chars.length() {
     return None
   }
@@ -36,18 +36,18 @@ fn number(chars : Array[Char], start : Int, end : Int) -> Int? {
 }
 
 ///|
-fn parse_number(value : String) -> Int? {
+fn parse_number(value : String) -> Int32? {
   let chars = value.to_array()
   number(chars, 0, chars.length())
 }
 
 ///|
-fn leap_year(year : Int) -> Bool {
+fn leap_year(year : Int32) -> Bool {
   year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
 ///|
-fn month_length(year : Int, month : Int) -> Int {
+fn month_length(year : Int32, month : Int32) -> Int32 {
   match month {
     2 => if leap_year(year) { 29 } else { 28 }
     4 | 6 | 9 | 11 => 30
@@ -57,9 +57,9 @@ fn month_length(year : Int, month : Int) -> Int {
 
 ///|
 fn validate_date(
-  year : Int,
-  month : Int,
-  day : Int,
+  year : Int32,
+  month : Int32,
+  day : Int32,
 ) -> Unit raise DateTimeError {
   if year < 1 || year > 9999 {
     raise InvalidYear
@@ -74,9 +74,9 @@ fn validate_date(
 
 ///|
 fn validate_clock(
-  hour : Int,
-  minute : Int,
-  second : Int,
+  hour : Int32,
+  minute : Int32,
+  second : Int32,
 ) -> Unit raise DateTimeError {
   if hour < 0 ||
     hour > 23 ||
@@ -91,13 +91,13 @@ fn validate_clock(
 ///|
 /// Return Gregorian calendar days relative to 1970-01-01, then apply the numeric offset.
 fn to_unix_seconds(
-  year : Int,
-  month : Int,
-  day : Int,
-  hour : Int,
-  minute : Int,
-  second : Int,
-  offset_seconds : Int,
+  year : Int32,
+  month : Int32,
+  day : Int32,
+  hour : Int32,
+  minute : Int32,
+  second : Int32,
+  offset_seconds : Int32,
 ) -> Int64 {
   let y = if month <= 2 { year - 1 } else { year }
   let era = y / 400
@@ -116,9 +116,9 @@ fn to_unix_seconds(
 ///|
 fn signed_offset(
   chars : Array[Char],
-  start : Int,
+  start : Int32,
   colonized : Bool,
-) -> Int raise DateTimeError {
+) -> Int32 raise DateTimeError {
   let expected = if colonized { 6 } else { 5 }
   if start + expected != chars.length() ||
     (chars[start] != '+' && chars[start] != '-') {
@@ -152,7 +152,10 @@ fn signed_offset(
 }
 
 ///|
-fn rfc3339_offset(chars : Array[Char], start : Int) -> Int raise DateTimeError {
+fn rfc3339_offset(
+  chars : Array[Char],
+  start : Int32,
+) -> Int32 raise DateTimeError {
   if start >= chars.length() {
     raise InvalidFormat
   }
@@ -227,7 +230,7 @@ pub fn parse_rfc3339(input : String) -> DateTime raise DateTimeError {
 }
 
 ///|
-fn rss_month(value : String) -> Int? {
+fn rss_month(value : String) -> Int32? {
   match value {
     "Jan" | "jan" => Some(1)
     "Feb" | "feb" => Some(2)
@@ -282,7 +285,7 @@ fn tokens(input : String) -> Array[String] {
 }
 
 ///|
-fn rss_offset(value : String) -> Int raise DateTimeError {
+fn rss_offset(value : String) -> Int32 raise DateTimeError {
   match value {
     "GMT" | "UTC" | "gmt" | "utc" => 0
     _ => {

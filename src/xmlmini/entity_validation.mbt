@@ -38,7 +38,7 @@ fn declared_references(
 priv struct DependencyFrame {
   name : String
   children : Array[String]
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
@@ -61,7 +61,7 @@ fn validate_entity_declarations(
   }
   // Tri-colour graph traversal is iterative and visits each declaration/edge
   // once. It validates cycles without expanding a repeated dependency tree.
-  let colours : Map[String, Int] = Map([])
+  let colours : Map[String, Int32] = Map([])
   for (name, children) in references.to_array() {
     budget.charge_work(name.length() + 1)
     if colours.get(name) == Some(2) {

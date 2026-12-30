@@ -47,14 +47,14 @@ test "Podcast durations accept seconds and minute-second forms" {
 
 ///|
 test "Podcast extensions require the canonical namespace declaration" {
-  let result = @moonfeed.parse_podcast_rss(
-    (
-      #|<rss version="2.0"><channel><title>x</title><link>l</link><description>d</description><item><title>a</title><guid>a</guid><itunes:duration>90</itunes:duration></item></channel></rss>
-    ),
-  )
-  @test.assert_eq(result.show.author, None)
-  @test.assert_eq(result.episodes[0].duration_in_seconds, None)
-  @test.assert_eq(result.feed.items[0].attachments.length(), 0)
+  let error = @test.expect_error(() => {
+    @moonfeed.parse_podcast_rss(
+      (
+        #|<rss version="2.0"><channel><title>x</title><link>l</link><description>d</description><item><title>a</title><guid>a</guid><itunes:duration>90</itunes:duration></item></channel></rss>
+      ),
+    )
+  })
+  assert_true(error is @rss.InvalidXml(_))
 }
 
 ///|

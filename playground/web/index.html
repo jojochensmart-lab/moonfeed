@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Parse RSS, Atom and JSON Feed locally in your browser with the real MoonFeed MoonBit library.">
+  <title>MoonFeed · Feed Inspector</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><a class="brand" href="./"><span class="mark">◒</span> MoonFeed <span class="badge">PLAYGROUND</span></a><nav><a href="https://github.com/jojochensmart-lab/moonfeed">Source ↗</a><a href="https://mooncakes.io/docs/joanna/moonfeed">Mooncakes ↗</a></nav></header>
+  <main>
+    <section class="intro"><p class="eyebrow">THREE FORMATS. ONE CLEAR MODEL.</p><h1>See what’s in your feed.</h1><p>Inspect RSS 2.0, Atom 1.0 and JSON Feed 1.1 with the real MoonBit parser.<br>Everything stays in your browser. No uploads, accounts or tracking.</p></section>
+    <section class="workspace" aria-label="Feed inspector">
+      <div class="panel editor"><div class="panel-head"><h2><span class="step">01</span> Feed source</h2><label class="upload">Open file<input id="file" type="file" accept=".xml,.rss,.atom,.json,.txt,text/*,application/json,application/xml"></label></div>
+        <div class="samples" aria-label="Load a sample"><span>Try an example</span><button data-sample="rss">RSS + Podcast</button><button data-sample="atom">Atom</button><button data-sample="json">JSON Feed</button><button data-sample="invalid">Invalid XML</button></div>
+        <label class="sr-only" for="source">Feed source text</label><textarea id="source" spellcheck="false" aria-describedby="privacy"></textarea>
+        <div class="editor-bottom"><label for="format">Format <select id="format"><option value="auto">Auto-detect</option><option value="rss">RSS 2.0</option><option value="atom">Atom Feed 1.0</option><option value="json">JSON Feed 1.1</option></select></label><button id="parse" class="primary">Parse feed <span>→</span></button></div>
+        <p id="privacy" class="hint">Local processing · UTF-8 · 2 MiB input limit · HTML is shown as text</p>
+      </div>
+      <div class="panel results"><div class="panel-head"><h2><span class="step">02</span> Parsed result</h2><span id="status" class="status" role="status">Ready</span></div><div id="error" role="alert" hidden></div><div id="empty"><span>↳</span><h3>A common language for your feeds.</h3><p>Paste a feed or choose an example, then parse.<br>Metadata, entries and normalized JSON appear here.</p></div><div id="summary" hidden></div><div id="items"></div></div>
+    </section>
+    <section class="panel json-panel"><div class="panel-head"><h2>Unified JSON <span class="subtle">raw values, preserved</span></h2><div><button id="copy" disabled>Copy JSON</button><button id="download" disabled>Download .json</button></div></div><pre id="json" tabindex="0">// Parse a feed to explore the normalized output.</pre></section>
+    <footer><span>Built with MoonBit · MoonFeed <span id="version"></span> · Apache-2.0</span><span>Static UI. Real parser. No external feed requests.</span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

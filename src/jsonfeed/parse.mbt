@@ -71,24 +71,35 @@ fn authors(
   path : String,
 ) -> Array[@model.Author]? raise ParseError {
   match fields.get("authors") {
-    None => None
+    None =>
+      match fields.get("author") {
+        None => None
+        Some(value) => Some([person(value, path + ".author")])
+      }
     Some(value) => {
       let result : Array[@model.Author] = []
       let values = array(value, path + ".authors")
       for index, entry in values {
         let author_path = path + ".authors[\{index}]"
-        let entry = object(entry, author_path)
-        let name = optional_string(entry, "name", author_path)
-        let url = optional_string(entry, "url", author_path)
-        let avatar = optional_string(entry, "avatar", author_path)
-        if name is None && url is None && avatar is None {
-          raise InvalidValue(author_path, "author needs name, url or avatar")
-        }
-        result.push({ name, url, avatar, })
+        result.push(person(entry, author_path))
       }
       Some(result)
     }
   }
+}
+
+///|
+// JSON Feed 1.1 keeps the v1 singular author valid. The plural field wins,
+// including an explicit empty array, before considering this legacy form.
+fn person(value : Json, path : String) -> @model.Author raise ParseError {
+  let entry = object(value, path)
+  let name = optional_string(entry, "name", path)
+  let url = optional_string(entry, "url", path)
+  let avatar = optional_string(entry, "avatar", path)
+  if name is None && url is None && avatar is None {
+    raise InvalidValue(path, "author needs name, url or avatar")
+  }
+  { name, url, avatar, }
 }
 
 ///|
@@ -112,7 +123,7 @@ fn tags(
 fn attachment_size(value : Json, path : String) -> UInt64 raise ParseError {
   guard value is Number(_, ..) else { raise InvalidType(path, "number") }
   let chars = value.stringify().to_array()
-  let digits : Array[Int] = []
+  let digits : Array[Int32] = []
   let mut fraction = 0
   let mut after_dot = false
   let mut pos = 0

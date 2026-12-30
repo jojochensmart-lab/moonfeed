@@ -1,11 +1,11 @@
 ///|
 priv struct XmlLimits {
-  depth : Int
-  references : Int
-  work : Int
-  output_bytes : Int
-  input_bytes : Int
-  element_depth : Int
+  depth : Int32
+  references : Int32
+  work : Int32
+  output_bytes : Int32
+  input_bytes : Int32
+  element_depth : Int32
 }
 
 ///|
@@ -23,9 +23,9 @@ fn xml_limits() -> XmlLimits {
 ///|
 priv struct XmlBudget {
   limits : XmlLimits
-  mut references : Int
-  mut work : Int
-  mut output_bytes : Int
+  mut references : Int32
+  mut work : Int32
+  mut output_bytes : Int32
   mut failure : String?
 }
 
@@ -56,7 +56,7 @@ fn XmlBudget::check(self : XmlBudget) -> Unit raise XmlError {
 ///|
 fn XmlBudget::charge_work(
   self : XmlBudget,
-  amount : Int,
+  amount : Int32,
 ) -> Unit raise XmlError {
   self.check()
   if amount > self.work {
@@ -75,7 +75,7 @@ fn XmlBudget::reference(self : XmlBudget) -> Unit raise XmlError {
 }
 
 ///|
-fn utf8_width(ch : Char) -> Int {
+fn utf8_width(ch : Char) -> Int32 {
   let n = ch.to_int()
   if n <= 0x7F {
     1
@@ -101,7 +101,7 @@ fn XmlBudget::output(self : XmlBudget, ch : Char) -> Unit raise XmlError {
 ///|
 priv struct EntityFrame {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
   name : String?
 }
 
@@ -123,7 +123,7 @@ fn decode_xml_value(
   value : String,
   entities : Map[String, DtdEntity],
   budget : XmlBudget,
-  attribute_mode? : Bool = false,
+  attribute_mode~ : Bool = false,
 ) -> String raise XmlError {
   let stack = [entity_frame(value, None, budget)]
   let out = StringBuilder()

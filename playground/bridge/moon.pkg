@@ -1,0 +1,12 @@
+import {
+  "joanna/moonfeed",
+  "joanna/moonfeed/src/output",
+  "joanna/moonfeed/src/xmlmini",
+  "moonbitlang/core/debug",
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: { "js": { "format": "esm" } },
+)

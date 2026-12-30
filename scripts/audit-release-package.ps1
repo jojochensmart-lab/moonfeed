@@ -23,6 +23,7 @@ try {
   }
 }finally{$package.Dispose()}
 $required=@('moon.mod','README.md','LICENSE','src/atom/document.mbt','src/xmlmini/reader.mbt','src/xmlmini/budget.mbt')
+$required+=@('src/rss/parser.mbt','src/rss/podcast.mbt','src/jsonfeed/parse.mbt','src/xmlmini/diagnostic.mbt','src/output/json.mbt','playground/bridge/main.mbt','playground/bridge/moon.pkg','playground/web/index.html','playground/web/app.js','scripts/build-playground.mjs','scripts/verify-playground.mjs','december_namespace_test.mbt','december_jsonfeed_test.mbt','december_atom_test.mbt')
 foreach($example in @('basic','jsonfeed','rss','atom_feed','atom','errors')){$required+=('examples/'+$example+'/main.mbt')}
 foreach($name in $required){if($name -notin $names){$failures+=($name+': required file absent')}}
 [pscustomobject]@{Files=$names.Count;SHA256=(Get-FileHash -LiteralPath $PackagePath -Algorithm SHA256).Hash;Failures=$failures}|ConvertTo-Json -Depth 3

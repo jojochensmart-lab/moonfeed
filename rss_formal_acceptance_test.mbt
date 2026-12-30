@@ -192,7 +192,7 @@ test "formal XML boundaries apply to Atom Feed and prefixed standalone Entry" {
       assert_true(
         entry.metadata.raw.content[4]
         is @atom.Element(
-          { namespace_uri: Some("urn:extension"), local_name: "title", .. }
+          { namespace_uri: Some("urn:extension"), local_name: "title", .. },
         ),
       )
     }

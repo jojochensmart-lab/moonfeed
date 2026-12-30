@@ -1,5 +1,13 @@
 # Atom API 兼容与版本策略
 
+## 0.4.0 namespace / JSON author / diagnostics
+
+Root public signatures, model fields and typed error variants are unchanged from 0.3.2. Generated interface differences for existing packages are the RC3 generator header, plus additive `src/xmlmini.diagnose(String) -> String?`. New `src/output` and `playground/bridge` packages share JSON output and expose the real browser entry point. The CLI is still Node-hosted.
+
+RSS now enforces shared XML namespace rules: malformed undeclared-prefix input previously ignored by the RSS-only path is rejected. Valid Apple extension aliases/default bindings now map correctly. The former undeclared-prefix test now asserts a typed failure rather than silently discarding it. JSON Feed singular author fallback follows the 1.1 deprecations rule; explicit plural authors still wins. Application/json charset equivalence is a narrow registered exception. XML error variants/payloads stay stable; CLI/browser append an optional diagnostic cursor/excerpt.
+
+Development and acceptance now require RC3 or compatible newer, pinned `1.0.0-rc3+59b6157b9` and matching core. Source `Int32` formatting is compiler-generated and preserves existing numeric types; old 0.10.x compatibility statements in dated releases are historical. No API signature removal or model migration is required for existing callers on the supported compiler. This minor release includes a new Playground and explicit tooling baseline, rather than claiming a patch with no new capabilities.
+
 ## 0.3.2 已发布修复的独立审计
 
 本轮比较正式 0.3.1 与候选的全部 19 个生成接口文件，忽略平台换行后没有差异；公开函数、类型、字段及错误 variant 均不变。候选修复 Atom `text/xml` / `text/*+xml` 正文被普通 `text/*` 分支提前拒绝的问题，保留原始类型、混合文本和扩展名树，也保留普通 text/HTML 禁止子元素的校验。合法输入从拒绝变为接受，不放宽其他字段约束。

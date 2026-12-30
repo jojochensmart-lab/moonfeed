@@ -13,7 +13,7 @@ priv struct DtdInfo {
 ///|
 priv struct DtdParser {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
   entities : Map[String, DtdEntity]
   attributes : Map[String, Map[String, XmlAttributeDecl]]
   budget : XmlBudget
@@ -122,7 +122,7 @@ fn DtdParser::quoted(self : DtdParser) -> String raise XmlError {
 ///|
 fn DtdParser::external_id(
   self : DtdParser,
-  public_only? : Bool = false,
+  public_only~ : Bool = false,
 ) -> Unit raise XmlError {
   if self.starts("SYSTEM") {
     self.expect_text("SYSTEM")
@@ -173,7 +173,7 @@ fn DtdParser::occurrence(self : DtdParser) -> Unit {
 ///|
 fn DtdParser::content_particle(
   self : DtdParser,
-  depth : Int,
+  depth : Int32,
 ) -> Unit raise XmlError {
   if self.peek() is Some('(') {
     self.content_group(depth + 1, false)
@@ -186,7 +186,7 @@ fn DtdParser::content_particle(
 ///|
 fn DtdParser::content_group(
   self : DtdParser,
-  depth : Int,
+  depth : Int32,
   mixed : Bool,
 ) -> Unit raise XmlError {
   if depth > 128 {
@@ -316,7 +316,7 @@ fn DtdParser::processing_instruction(self : DtdParser) -> Unit raise XmlError {
 fn entity_replacement_value(
   raw : String,
   budget : XmlBudget,
-  allow_percent? : Bool = false,
+  allow_percent~ : Bool = false,
 ) -> String raise XmlError {
   let chars = raw.to_array()
   let result = StringBuilder()
@@ -591,10 +591,10 @@ fn DtdParser::subset(self : DtdParser) -> Unit raise XmlError {
 ///|
 fn parse_doctype(
   chars : Array[Char],
-  start : Int,
+  start : Int32,
   budget : XmlBudget,
   standalone_yes : Bool,
-) -> (Int, DtdInfo) raise XmlError {
+) -> (Int32, DtdInfo) raise XmlError {
   let parser : DtdParser = {
     chars,
     pos: start,

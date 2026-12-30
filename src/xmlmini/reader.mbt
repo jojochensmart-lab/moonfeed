@@ -27,7 +27,7 @@ pub(all) suberror XmlError {
 }
 
 ///|
-fn xml_character(n : Int) -> Bool {
+fn xml_character(n : Int32) -> Bool {
   n == 0x9 ||
   n == 0xA ||
   n == 0xD ||
@@ -39,7 +39,7 @@ fn xml_character(n : Int) -> Bool {
 ///|
 pub struct Reader {
   chars : Array[Char]
-  mut pos : Int
+  mut pos : Int32
   tags : Array[String]
   priv mut entities : Map[String, DtdEntity]
   priv mut attribute_declarations : Map[String, Map[String, XmlAttributeDecl]]
@@ -92,7 +92,7 @@ pub struct NamespaceReader {
 ///|
 pub fn NamespaceReader::from_string(
   input : String,
-  strict_declaration? : Bool = false,
+  strict_declaration~ : Bool = false,
 ) -> NamespaceReader {
   { inner: Reader::from_string(input, strict_declaration~), scopes: [], }
 }
@@ -324,7 +324,7 @@ pub fn NamespaceReader::read_event(
 ///|
 pub fn Reader::from_string(
   input : String,
-  strict_declaration? : Bool = false,
+  strict_declaration~ : Bool = false,
 ) -> Reader {
   reader_with_limits(input, xml_limits(), strict_declaration~)
 }
@@ -333,7 +333,7 @@ pub fn Reader::from_string(
 fn reader_with_limits(
   input : String,
   limits : XmlLimits,
-  strict_declaration? : Bool = false,
+  strict_declaration~ : Bool = false,
 ) -> Reader {
   // XML 1.0 section 2.11: physical line endings precede entity expansion.
   let chars : Array[Char] = []
@@ -471,7 +471,7 @@ fn Reader::name(self : Reader) -> String raise XmlError {
 }
 
 ///|
-fn digit(c : Char) -> Int? {
+fn digit(c : Char) -> Int32? {
   if c >= '0' && c <= '9' {
     Some(c.to_int() - '0'.to_int())
   } else if c >= 'a' && c <= 'f' {
@@ -606,7 +606,7 @@ fn Reader::apply_attribute_declarations(
 fn Reader::until(
   self : Reader,
   end : String,
-  emit? : Bool = false,
+  emit~ : Bool = false,
 ) -> String raise XmlError {
   let n = end.to_array().length()
   let b = StringBuilder()

@@ -111,7 +111,7 @@ test "namespace reader inherits document checks from the common XML reader" {
   assert_true(
     events[0]
     is @xmlmini.NamespaceEmpty(
-      { name: { namespace_uri: Some("urn:root"), local_name: "root", }, .. }
+      { name: { namespace_uri: Some("urn:root"), local_name: "root", }, .. },
     ),
   )
   assert_true(events[1] is @xmlmini.NamespaceEof)

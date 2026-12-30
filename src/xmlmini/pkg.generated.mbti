@@ -1,7 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "joanna/moonfeed/src/xmlmini"
 
 // Values
+pub fn diagnose(String) -> String?
+
 pub fn is_valid_ip_literal(String) -> Bool
 
 // Errors

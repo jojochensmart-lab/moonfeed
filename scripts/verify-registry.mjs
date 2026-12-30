@@ -8,8 +8,9 @@ import path from 'node:path';
 const project = path.resolve(process.argv[2] || path.join(os.tmpdir(), `moonfeed-install-${Date.now()}`));
 assert.ok(!existsSync(project), 'Verification directory must not already exist');
 mkdirSync(path.dirname(project), { recursive: true });
-const moon = process.env.MOON_HOME
-  ? path.join(process.env.MOON_HOME, 'bin', process.platform === 'win32' ? 'moon.exe' : 'moon') : 'moon';
+const sdk = process.env.MOON_TOOLCHAIN_ROOT || process.env.MOON_HOME;
+const moon = sdk
+  ? path.join(sdk, 'bin', process.platform === 'win32' ? 'moon.exe' : 'moon') : 'moon';
 function run(args, cwd) {
   const result = spawnSync(moon, args, { cwd, encoding: 'utf8' });
   if (result.error) throw result.error;
@@ -17,9 +18,10 @@ function run(args, cwd) {
   assert.equal(result.status, 0, `moon ${args.join(' ')} failed`);
 }
 run(['new', project, '--user', 'acceptance', '--name', 'moonfeed-install-review'], path.dirname(project));
-run(['add', 'joanna/moonfeed@0.3.2'], project);
+const version = readFileSync(new URL('../moon.mod', import.meta.url), 'utf8').match(/^version\s*=\s*"([^"]+)"/m)[1];
+run(['add', `joanna/moonfeed@${version}`], project);
 const manifest = readFileSync(path.join(project, 'moon.mod'), 'utf8');
-assert.match(manifest, /joanna\/moonfeed@0\.3\.2/);
+assert.ok(manifest.includes(`joanna/moonfeed@${version}`));
 assert.doesNotMatch(manifest, /(?:path\s*=|git\s*=|moonfeed@0\.2\.)/);
 assert.ok(!existsSync(path.join(project, 'moon.work')), 'Consumer must not use a workspace');
 writeFileSync(path.join(project, 'moon.pkg'), 'import { "joanna/moonfeed", "joanna/moonfeed/src/atom", "joanna/moonfeed/src/rss", "moonbitlang/core/test" } for "test"\n');
@@ -29,4 +31,4 @@ for (const target of ['wasm', 'wasm-gc', 'js']) {
   for (const command of ['check', 'test', 'build']) run([command, '--target', target], project);
 }
 run(['tree'], project);
-console.log(`Registry acceptance PASS: joanna/moonfeed@0.3.2 (exact registry version), project=${project}`);
+console.log(`Registry acceptance PASS: joanna/moonfeed@${version} (exact registry version), project=${project}`);

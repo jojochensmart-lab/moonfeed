@@ -1,46 +1,28 @@
 ///|
 // RSS nodes are built from the internal XML event stream.
 priv struct Node {
-  name : String
+  name : @xmlmini.ExpandedName
   attributes : Map[String, String]
   children : Array[Node]
   text : StringBuilder
-  default_namespace : String?
-  itunes_namespace : String?
 }
 
 ///|
-fn node(element : @xmlmini.XmlElement, parent : Node?) -> Node {
-  let default_namespace = match element.attributes.get("xmlns") {
-    Some("") => None
-    Some(uri) => Some(uri)
-    None =>
-      match parent {
-        Some(p) => p.default_namespace
-        None => None
-      }
+fn node(element : @xmlmini.NamespaceElement) -> Node {
+  let attributes : Map[String, String] = Map([])
+  // RSS and Apple extension attributes are unqualified. A foreign attribute
+  // with the same local name must never impersonate url, href, text, etc.
+  for attribute in element.attributes {
+    if attribute.name.namespace_uri is None {
+      attributes.set(attribute.name.local_name, attribute.value)
+    }
   }
-  let itunes_namespace = match element.attributes.get("xmlns:itunes") {
-    Some(uri) => Some(uri)
-    None =>
-      match parent {
-        Some(p) => p.itunes_namespace
-        None => None
-      }
-  }
-  {
-    name: element.name,
-    attributes: element.attributes,
-    children: [],
-    text: StringBuilder(),
-    default_namespace,
-    itunes_namespace,
-  }
+  { name: element.name, attributes, children: [], text: StringBuilder(), }
 }
 
 ///|
 fn document(input : String) -> Node raise ParseError {
-  let reader = @xmlmini.Reader::from_string(input)
+  let reader = @xmlmini.NamespaceReader::from_string(input)
   let stack : Array[Node] = []
   let roots : Array[Node] = []
   while true {
@@ -48,21 +30,21 @@ fn document(input : String) -> Node raise ParseError {
       @xmlmini.Malformed(message) => raise InvalidXml(message)
     }
     match event {
-      Start(element) => {
+      @xmlmini.NamespaceStart(element) => {
         if stack.length() >= 256 {
           raise InvalidXml("element depth exceeds 256")
         }
-        stack.push(node(element, stack.last()))
+        stack.push(node(element))
       }
-      Empty(element) => {
-        let element = node(element, stack.last())
+      @xmlmini.NamespaceEmpty(element) => {
+        let element = node(element)
         if stack.is_empty() {
           roots.push(element)
         } else {
           stack[stack.length() - 1].children.push(element)
         }
       }
-      End(_) => {
+      @xmlmini.NamespaceEnd(_) => {
         guard stack.pop() is Some(element) else {
           raise InvalidXml("unexpected closing element")
         }
@@ -72,13 +54,14 @@ fn document(input : String) -> Node raise ParseError {
           stack[stack.length() - 1].children.push(element)
         }
       }
-      Text(text) | CData(text) =>
+      @xmlmini.NamespaceText(text) | @xmlmini.NamespaceCData(text) =>
         if !stack.is_empty() {
           stack[stack.length() - 1].text.write_string(text)
-        } else if !text.trim(chars=" \t\r\n").is_empty() || event is CData(_) {
+        } else if !text.trim(chars=" \t\r\n").is_empty() ||
+          event is @xmlmini.NamespaceCData(_) {
           raise InvalidXml("character data outside document element")
         }
-      Eof => break
+      @xmlmini.NamespaceEof => break
     }
   }
   guard roots.length() == 1 && stack.is_empty() else {
@@ -89,14 +72,16 @@ fn document(input : String) -> Node raise ParseError {
 
 ///|
 fn children(parent : Node, name : String) -> Array[Node] {
+  let podcast = name.has_prefix("itunes:")
+  let local_name = if podcast { name[7:].to_owned() } else { name }
+  let namespace_uri = if podcast {
+    Some("http://www.itunes.com/dtds/podcast-1.0.dtd")
+  } else {
+    None
+  }
   parent.children.filter(child => {
-    child.name == name &&
-    (if name.has_prefix("itunes:") {
-      child.itunes_namespace ==
-      Some("http://www.itunes.com/dtds/podcast-1.0.dtd")
-    } else {
-      child.default_namespace is None
-    })
+    child.name.local_name == local_name &&
+    child.name.namespace_uri == namespace_uri
   })
 }
 
@@ -283,7 +268,7 @@ fn parse_item(element : Node, path : String) -> Item raise ParseError {
 ///|
 /// Parse RSS 2.0 core fields while preserving metadata not represented by Feed.
 fn parse_channel(root : Node) -> Channel raise ParseError {
-  if root.name != "rss" || root.default_namespace is Some(_) {
+  if root.name.local_name != "rss" || root.name.namespace_uri is Some(_) {
     raise InvalidRequiredField("rss", "expected unnamespaced rss root")
   }
   let version = root.attributes.get("version").unwrap_or("")

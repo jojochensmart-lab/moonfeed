@@ -28,7 +28,7 @@ test "final review NamespaceReader cannot reset inner entity budgets" {
   assert_true(
     reader.read_event()
     is NamespaceStart(
-      { name: { namespace_uri: Some("urn:test"), local_name: "x", }, .. }
+      { name: { namespace_uri: Some("urn:test"), local_name: "x", }, .. },
     ),
   )
   assert_true(

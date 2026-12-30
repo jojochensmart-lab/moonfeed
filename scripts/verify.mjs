@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cliOnly = process.argv.slice(2).includes('--cli-only');
-const moon = process.env.MOON_HOME
-  ? path.join(process.env.MOON_HOME, 'bin', process.platform === 'win32' ? 'moon.exe' : 'moon')
+const sdk = process.env.MOON_TOOLCHAIN_ROOT || process.env.MOON_HOME;
+const moon = sdk
+  ? path.join(sdk, 'bin', process.platform === 'win32' ? 'moon.exe' : 'moon')
   : 'moon';
 function run(program, args, { input, expected = 0 } = {}) {
   const result = spawnSync(program, args, { cwd: root, encoding: 'utf8', input });

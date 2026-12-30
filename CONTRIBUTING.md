@@ -4,7 +4,7 @@ Thanks for helping improve MoonFeed. The project implements JSON Feed 1.1, RSS 2
 
 ## Requirements
 
-- MoonBit v0.10.14 or newer. Historical compatibility includes v0.10.14/v0.10.18/v0.10.22. Competition acceptance and Linux/Windows CI require RC1 or newer and currently pin compiler and core to 1.0.0-rc1+3c0520448; the minimum compatibility version is not the acceptance compiler.
+- Moonc RC3 or compatible newer. Acceptance and Linux/Windows/macOS CI pin compiler and matching core to `1.0.0-rc3+59b6157b9` (Moon CLI `0.1.20261218`). Earlier 0.10.x support records belong to previous releases.
 - Node.js for the JavaScript target tests and the repository CLI smoke tests.
 
 ## Set up and verify
@@ -25,9 +25,9 @@ moon run examples/atom
 
 The CLI is a MoonBit program run on Node.js. Its current smoke commands are listed in [README.md](README.md). When changing public APIs, update the examples and the relevant `.mbti` interface, then inspect the interface diff.
 
-Use the v0.10.14 formatter for `moon fmt` and `moon fmt --check` while retaining that minimum: the v0.10.18 formatter automatically changes source `Int` to `Int32`, which v0.10.14 cannot parse. This is a formatter-version policy; builds and ordinary development use the current compiler, with no compatibility shim or package-format downgrade.
+Use the same pinned RC3 SDK for `moon info`, `moon fmt`, compilation and CI. Its formatter spells the existing 32-bit integer type `Int32`; this does not change numeric semantics or public signatures. Do not hand-edit generated interfaces.
 
-`node scripts/verify.mjs` runs both targets, six examples and CLI positive/negative smoke tests. `node scripts/verify-registry.mjs <new-directory>` separately installs exact registry version 0.3.2 in a new consumer. Source-only improvements must not be described as already published. See [0.3.2 release instructions](docs/RELEASE_0.3.2.md) and the [proposal implementation table](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/申报书功能实现对照表.md).
+`node scripts/verify-targets.mjs wasm-gc wasm js` checks debug/release and six examples with warnings denied. `node scripts/verify.mjs --cli-only` runs CLI positive/negative smoke. `node scripts/build-playground.mjs` and `node scripts/verify-playground.mjs` compile/test the real browser module. Native additionally needs a C compiler; CI runs it on Linux/macOS. `node scripts/verify-registry.mjs <new-directory>` installs the exact module version from `moon.mod`, never a local path. Honor `MOON_TOOLCHAIN_ROOT` before `MOON_HOME` when using an SDK separate from the authenticated CLI home. See [0.4.0 release notes](docs/RELEASE_0.4.0.md).
 
 ## Tests and behavior changes
 

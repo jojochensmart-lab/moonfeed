@@ -170,7 +170,7 @@ fn podcast_show_metadata(
 ///|
 fn podcast_episode_metadata(
   item : Node,
-  index : Int,
+  index : Int32,
 ) -> @model.PodcastEpisodeMetadata raise ParseError {
   let path = "channel.item[\{index}]"
   let image = first_named(item, "itunes:image")
@@ -249,7 +249,7 @@ fn feed_with_podcast_durations(
 
 ///|
 /// Parse RSS 2.0 plus the Apple Podcasts/iTunes RSS extension metadata.
-/// Only the literal `itunes:` prefix and the canonical extension URI are recognized.
+/// Recognizes the canonical extension URI with any namespace prefix or default binding.
 pub fn parse_podcast(input : String) -> @model.PodcastFeed raise ParseError {
   let root = document(input)
   let raw = parse_channel(root)

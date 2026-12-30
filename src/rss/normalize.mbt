@@ -43,7 +43,7 @@ fn attachment(enclosure : Enclosure) -> @model.Attachment {
 ///|
 fn normalize_item(
   item : Item,
-  index : Int,
+  index : Int32,
   language : String?,
 ) -> @model.FeedItem raise ParseError {
   let path = "channel.item[\{index}]"
