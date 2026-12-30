@@ -71,14 +71,11 @@ fn document(input : String) -> Node raise ParseError {
 }
 
 ///|
-fn children(parent : Node, name : String) -> Array[Node] {
-  let podcast = name.has_prefix("itunes:")
-  let local_name = if podcast { name[7:].to_owned() } else { name }
-  let namespace_uri = if podcast {
-    Some("http://www.itunes.com/dtds/podcast-1.0.dtd")
-  } else {
-    None
-  }
+fn children(
+  parent : Node,
+  local_name : String,
+  namespace_uri? : String,
+) -> Array[Node] {
   parent.children.filter(child => {
     child.name.local_name == local_name &&
     child.name.namespace_uri == namespace_uri

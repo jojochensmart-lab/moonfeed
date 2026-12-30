@@ -1,0 +1,4 @@
+# Keep historical application material out of source archives as well as Mooncakes.
+/docs/HACKATHON_RESUBMISSION*.md export-ignore
+/docs/*申报*.md export-ignore
+/申报书.md export-ignore

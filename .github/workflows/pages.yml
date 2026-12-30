@@ -7,14 +7,19 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    permissions:
+      contents: read
+      pages: read
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -34,6 +39,10 @@ jobs:
           path: _build/playground-site
   deploy:
     needs: build
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -42,12 +51,16 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+  browser:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Verify deployed public UI in Chromium
         env:
-          PLAYGROUND_URL: ${{ steps.deployment.outputs.page_url }}
+          PLAYGROUND_URL: https://jojochensmart-lab.github.io/moonfeed/
         run: |
           npm install --prefix _build/browser-tests --no-audit --no-fund playwright@1.66.1
           _build/browser-tests/node_modules/.bin/playwright install --with-deps chromium

@@ -1,6 +1,15 @@
 ///|
+fn podcast_children(parent : Node, name : String) -> Array[Node] {
+  children(
+    parent,
+    name,
+    namespace_uri="http://www.itunes.com/dtds/podcast-1.0.dtd",
+  )
+}
+
+///|
 fn first_named(parent : Node, name : String) -> Node? {
-  match children(parent, name) {
+  match podcast_children(parent, name) {
     [first, ..] => Some(first)
     _ => None
   }
@@ -13,7 +22,7 @@ fn child_text(
   path : String,
 ) -> String? raise ParseError {
   match first_named(parent, name) {
-    Some(element) => Some(text(element, path + "." + name))
+    Some(element) => Some(text(element, path + ".itunes:" + name))
     None => None
   }
 }
@@ -37,7 +46,7 @@ fn optional_extension_bool(
   path : String,
 ) -> Bool? raise ParseError {
   match child_text(parent, name, path) {
-    Some(value) => Some(extension_bool(value, path + "." + name))
+    Some(value) => Some(extension_bool(value, path + ".itunes:" + name))
     None => None
   }
 }
@@ -100,11 +109,25 @@ fn podcast_duration(value : String, path : String) -> Double raise ParseError {
 }
 
 ///|
+fn episode_number(
+  item : Node,
+  name : String,
+  path : String,
+) -> UInt64? raise ParseError {
+  let field = path + ".itunes:" + name
+  match podcast_children(item, name) {
+    [] => None
+    [element] => Some(unsigned(text(element, field), field))
+    _ => raise InvalidRequiredField(field, "duplicate singleton element")
+  }
+}
+
+///|
 fn podcast_categories(
   channel : Node,
 ) -> Array[@model.PodcastCategory] raise ParseError {
   let result : Array[@model.PodcastCategory] = []
-  for index, category in children(channel, "itunes:category") {
+  for index, category in podcast_children(channel, "category") {
     let path = "channel.itunes:category[\{index}]"
     let name = category.attributes
       .get("text")
@@ -118,7 +141,7 @@ fn podcast_categories(
       )
     }
     let subcategories : Array[String] = []
-    for child in children(category, "itunes:category") {
+    for child in podcast_children(category, "category") {
       let value = child.attributes
         .get("text")
         .unwrap_or("")
@@ -141,29 +164,29 @@ fn podcast_categories(
 fn podcast_show_metadata(
   channel : Node,
 ) -> @model.PodcastShowMetadata raise ParseError {
-  let owner = first_named(channel, "itunes:owner")
-  let image = first_named(channel, "itunes:image")
+  let owner = first_named(channel, "owner")
+  let image = first_named(channel, "image")
   {
-    author: child_text(channel, "itunes:author", "channel"),
+    author: child_text(channel, "author", "channel"),
     owner_name: match owner {
-      Some(value) => child_text(value, "itunes:name", "channel.itunes:owner")
+      Some(value) => child_text(value, "name", "channel.itunes:owner")
       None => None
     },
     owner_email: match owner {
-      Some(value) => child_text(value, "itunes:email", "channel.itunes:owner")
+      Some(value) => child_text(value, "email", "channel.itunes:owner")
       None => None
     },
-    subtitle: child_text(channel, "itunes:subtitle", "channel"),
-    summary: child_text(channel, "itunes:summary", "channel"),
-    explicit: optional_extension_bool(channel, "itunes:explicit", "channel"),
+    subtitle: child_text(channel, "subtitle", "channel"),
+    summary: child_text(channel, "summary", "channel"),
+    explicit: optional_extension_bool(channel, "explicit", "channel"),
     image_url: match image {
       Some(value) => value.attributes.get("href")
       None => None
     },
     categories: podcast_categories(channel),
-    podcast_type: child_text(channel, "itunes:type", "channel"),
-    complete: optional_extension_bool(channel, "itunes:complete", "channel"),
-    new_feed_url: child_text(channel, "itunes:new-feed-url", "channel"),
+    podcast_type: child_text(channel, "type", "channel"),
+    complete: optional_extension_bool(channel, "complete", "channel"),
+    new_feed_url: child_text(channel, "new-feed-url", "channel"),
   }
 }
 
@@ -173,23 +196,23 @@ fn podcast_episode_metadata(
   index : Int32,
 ) -> @model.PodcastEpisodeMetadata raise ParseError {
   let path = "channel.item[\{index}]"
-  let image = first_named(item, "itunes:image")
+  let image = first_named(item, "image")
   {
-    subtitle: child_text(item, "itunes:subtitle", path),
-    summary: child_text(item, "itunes:summary", path),
+    subtitle: child_text(item, "subtitle", path),
+    summary: child_text(item, "summary", path),
     image_url: match image {
       Some(value) => value.attributes.get("href")
       None => None
     },
-    duration_in_seconds: match child_text(item, "itunes:duration", path) {
+    duration_in_seconds: match child_text(item, "duration", path) {
       Some(value) => Some(podcast_duration(value, path + ".itunes:duration"))
       None => None
     },
-    episode_number: optional_unsigned(item, "itunes:episode", path),
-    season_number: optional_unsigned(item, "itunes:season", path),
-    episode_type: child_text(item, "itunes:episodeType", path),
-    explicit: optional_extension_bool(item, "itunes:explicit", path),
-    block: optional_extension_bool(item, "itunes:block", path),
+    episode_number: episode_number(item, "episode", path),
+    season_number: episode_number(item, "season", path),
+    episode_type: child_text(item, "episodeType", path),
+    explicit: optional_extension_bool(item, "explicit", path),
+    block: optional_extension_bool(item, "block", path),
   }
 }
 

@@ -93,7 +93,7 @@ test "standalone Entry stays an Entry Document" {
 - `parse(text) -> Feed`: detect and normalize a JSON Feed, RSS or Atom Feed.
 - `detect_format(text)`: prefix classification, **not** complete validation.
 - `parse_json_feed`, `parse_rss`, `parse_atom`: explicit format, same normalized model.
-- `parse_rss_raw`: RSS-specific metadata; `parse_podcast_rss`: separate show/episode metadata plus a normalized Feed.
+- `parse_podcast_rss` provides show and episode metadata with a normalized Feed. Import `joanna/moonfeed/src/rss` to use `@rss.parse_raw` for RSS-specific metadata.
 - `parse_atom_document` / `parse_atom_document_with_base`: strict Feed or standalone Entry, preserving Atom constructs and original/resolved IRI references.
 - `parse_datetime`: date parsing; invalid optional source dates retain their original string without inventing an instant. Strict Atom mandatory dates are validated.
 
@@ -101,10 +101,11 @@ test "standalone Entry stays an Entry Document" {
 ///|
 test "typed errors are catchable" {
   let failed = try {
-    ignore(@moonfeed.parse_json_feed("{\"version\":\"https://jsonfeed.org/version/1.1\",\"items\":[]}"))
+    ignore(@moonfeed.parse("{\"version\":\"https://jsonfeed.org/version/1.1\",\"items\":[]}"))
     false
   } catch {
-    _ => true
+    @moonfeed.JsonFeed(_) => true
+    _ => false
   }
   assert_true(failed)
 }
@@ -141,7 +142,7 @@ The Pages workflow builds the parser from a successful main CI commit. Nothing p
 
 ## Architecture and development
 
-`src/xmlmini` (XML + scoped namespaces + resource budgets) → `src/detect` → `src/rss`, `src/atom`, `src/jsonfeed` → `src/model` → `src/output` → CLI / Playground. The core library performs no filesystem or network I/O. [Architecture](docs/ARCHITECTURE.md) and [December acceptance evidence](docs/FINAL_ACCEPTANCE_2026_12.md) provide details.
+`src/xmlmini` (XML + scoped namespaces + resource budgets) → `src/detect` → `src/rss`, `src/atom`, `src/jsonfeed` → `src/model` → `src/output` → CLI / Playground. The core library performs no filesystem or network I/O. [Architecture](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/ARCHITECTURE.md) and [December acceptance evidence](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/FINAL_ACCEPTANCE_2026_12.md) provide details.
 
 ```sh
 moon info
@@ -157,7 +158,7 @@ node scripts/verify-playground.mjs
 node scripts/verify-targets.mjs native
 ```
 
-The target script runs check/test/build in debug **and release**, rejects warnings and runs six examples. CI covers Linux/Windows/macOS for the portable targets and Linux/macOS for native. The six runnable examples are `examples/jsonfeed`, `rss`, `atom_feed`, `atom` (independent Entry), `basic` (detection/model), and `errors`. Exact registry reproduction: `node scripts/verify-registry.mjs <new-directory>`.
+MoonFeed 0.4.0 has 247 tests per target and mode. The target script runs check/test/build in debug **and release**, rejects warnings and runs six examples. CI covers Linux/Windows/macOS for the portable targets and Linux/macOS for native. The six runnable examples are `examples/jsonfeed`, `rss`, `atom_feed`, `atom` (independent Entry), `basic` (detection/model), and `errors`. Exact registry reproduction: `node scripts/verify-registry.mjs <new-directory>`.
 
 ## Limits and safety
 
@@ -172,4 +173,4 @@ The target script runs check/test/build in debug **and release**, rejects warnin
 
 [Apache-2.0](LICENSE). No third-party MoonBit dependencies. MoonBit compiler/core are build/runtime prerequisites, not vendored libraries. UI examples are original and use system fonts; no external assets or analytics. Standards references: [RSS 2.0](https://www.rssboard.org/rss-specification), [JSON Feed 1.1](https://www.jsonfeed.org/version/1.1/), [RFC 4287](https://www.rfc-editor.org/rfc/rfc4287.html), [XML Namespaces](https://www.w3.org/TR/REC-xml-names/).
 
-Historical fixes and immutable prior releases are documented in [CHANGELOG](CHANGELOG.md), [0.3.2 acceptance](docs/FINAL_ACCEPTANCE_0.3.2.md), and the dated audit documents under `docs/`.
+Historical fixes and immutable prior releases are documented in [CHANGELOG](CHANGELOG.md), [0.3.2 acceptance](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/FINAL_ACCEPTANCE_0.3.2.md), and the dated audit documents under `docs/`.

@@ -28,7 +28,7 @@ test "December Podcast URI identity survives arbitrary prefixes" {
 test "December Podcast default namespace applies only to elements" {
   let parsed = @moonfeed.parse_podcast_rss(
     december_rss(
-      "<owner xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><name>Owner</name><email>owner@example.org</email></owner><image xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\" href=\"cover.png\"/><item><title>Title</title><duration xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">90</duration></item>",
+      "<owner xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\"><name xmlns=\"\">Ignored</name><name>Owner</name><email>owner@example.org</email></owner><image xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\" href=\"cover.png\"/><item><title>Title</title><duration xmlns=\"http://www.itunes.com/dtds/podcast-1.0.dtd\">90</duration></item>",
     ),
   )
   assert_eq(parsed.show.owner_name, Some("Owner"))
