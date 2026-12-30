@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -36,6 +36,10 @@ jobs:
           }
       - name: Debug and release, three portable targets and six examples
         run: node scripts/verify-targets.mjs wasm-gc wasm js
+      # Use one macOS ARM runner for all four targets. The RC3 Intel archive is unavailable.
+      - name: Native library debug/release and six examples on macOS
+        if: runner.os == 'macOS'
+        run: node scripts/verify-targets.mjs native
       - name: CLI positive and negative smoke
         run: node scripts/verify.mjs --cli-only
       - name: Browser parser and exact JSON smoke
@@ -60,7 +64,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15-intel]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
