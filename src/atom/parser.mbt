@@ -374,10 +374,30 @@ fn entry(
   let (url, _, attachments) = link_values(node, path)
   let authors = persons(node, "author")
   let summary = construct(node, "summary", path)
-  let content = construct(node, "content", path)
-  let content_kind = match one(node, "content", path) {
-    Some(c) => optional_attr(c, "type").unwrap_or("text")
-    _ => ""
+  let (content_text, content_html) = match one(node, "content", path) {
+    Some(c) if raw_attr(c, "src") is None => {
+      let kind = optional_attr(c, "type").unwrap_or("text")
+      let essence = if kind == "text" || kind == "html" || kind == "xhtml" {
+        kind
+      } else {
+        // Keep normalization tolerant of invalid or unsupported media types.
+        media_type(kind, path + ".content.type") catch {
+          _ => ""
+        }
+      }
+      match essence {
+        "html" | "xhtml" | "text/html" => (None, Some(text_construct(c)))
+        "text/xml" => (None, None)
+        _ =>
+          if essence == "text" ||
+            (essence.has_prefix("text/") && !essence.has_suffix("+xml")) {
+            (Some(text_construct(c)), None)
+          } else {
+            (None, None)
+          }
+      }
+    }
+    _ => (None, None)
   }
   {
     id,
@@ -390,16 +410,8 @@ fn entry(
       authors
     },
     summary,
-    content_text: if content_kind == "text" {
-      content
-    } else {
-      None
-    },
-    content_html: if content_kind == "html" || content_kind == "xhtml" {
-      content
-    } else {
-      None
-    },
+    content_text,
+    content_html,
     published,
     published_at,
     updated: Some(updated),

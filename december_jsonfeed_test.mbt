@@ -60,3 +60,37 @@ test "December JSON Feed rejects duplicate identities and attachment overflow" {
     is @jsonfeed.InvalidValue("$.items[0].attachments[0].size_in_bytes", _),
   )
 }
+
+///|
+fn jsonfeed_attachment_with_size(size : String) -> String {
+  let prefix =
+    #|{"version":"https://jsonfeed.org/version/1.1","title":"Audio","items":[{"id":"a","content_text":"Episode","attachments":[{"url":"u","mime_type":"audio/mpeg","size_in_bytes":
+  prefix + size + "}]}]}"
+}
+
+///|
+test "JSON Feed preserves exact attachment bytes in decimal and exponent notation" {
+  for
+    (size, expected) in [
+      ("9007199254740993.0", 9007199254740993UL),
+      ("9.007199254740993e15", 9007199254740993UL),
+      ("18446744073709551615.0", 18446744073709551615UL),
+      ("184467440737095516150e-1", 18446744073709551615UL),
+    ] {
+    let feed = @moonfeed.parse_json_feed(jsonfeed_attachment_with_size(size))
+    assert_eq(feed.items[0].attachments[0].size_in_bytes, Some(expected))
+  }
+}
+
+///|
+test "JSON Feed rejects fractional attachment bytes before float rounding" {
+  for size in ["1.00000000000000001", "1e-400", "18446744073709551616.0"] {
+    let error = @test.expect_error(() => {
+      @moonfeed.parse_json_feed(jsonfeed_attachment_with_size(size))
+    })
+    assert_true(
+      error
+      is @jsonfeed.InvalidValue("$.items[0].attachments[0].size_in_bytes", _),
+    )
+  }
+}
