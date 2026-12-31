@@ -235,3 +235,32 @@ test "registry 0.3.2 XML content precedence works in Feed and prefixed Entry" {
     }
   }
 }
+
+///|
+fn registry_json_attachment(size : String) -> String {
+  "{\"version\":\"https://jsonfeed.org/version/1.1\",\"title\":\"Installed\",\"items\":[{\"id\":\"a\",\"content_text\":\"Episode\",\"attachments\":[{\"url\":\"u\",\"mime_type\":\"audio/mpeg\",\"size_in_bytes\":" + size + "}]}]}"
+}
+
+///|
+test "registry 0.4.1 preserves exact attachment counts" {
+  let feed = @moonfeed.parse(registry_json_attachment("9.007199254740993e15"))
+  assert_eq(feed.items[0].attachments[0].size_in_bytes, Some(9007199254740993UL))
+}
+
+///|
+test "registry 0.4.1 rejects rounded fractional attachment counts" {
+  let error = @test.expect_error(() => @moonfeed.parse(registry_json_attachment("1.00000000000000001")))
+  assert_true(error is @moonfeed.JsonFeed(@jsonfeed.InvalidValue("$.items[0].attachments[0].size_in_bytes", _)))
+}
+
+///|
+test "registry 0.4.1 preserves Atom MIME text and HTML" {
+  let xml =
+    #|<feed xmlns='http://www.w3.org/2005/Atom'><id>urn:f</id><title>Installed</title><updated>2026-12-31T00:00:00Z</updated><author><name>A</name></author>
+    #|<entry><id>urn:plain</id><title>Text</title><updated>2026-12-31T00:00:00Z</updated><content type='TEXT/PLAIN; charset=UTF-8'>Text &amp; body</content></entry>
+    #|<entry><id>urn:html</id><title>HTML</title><updated>2026-12-31T00:00:00Z</updated><content type='text/html'>&lt;b&gt;Body&lt;/b&gt;</content></entry>
+    #|</feed>
+  let items = @moonfeed.parse(xml).items
+  assert_eq(items[0].content_text, Some("Text & body"))
+  assert_eq(items[1].content_html, Some("<b>Body</b>"))
+}
