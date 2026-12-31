@@ -27,7 +27,7 @@ The CLI is a MoonBit program run on Node.js. Its current smoke commands are list
 
 Use the same pinned RC3 SDK for `moon info`, `moon fmt`, compilation and CI. Its formatter spells the existing 32-bit integer type `Int32`; this does not change numeric semantics or public signatures. Do not hand-edit generated interfaces.
 
-`node scripts/verify-targets.mjs wasm-gc wasm js` checks debug/release and six examples with warnings denied. `node scripts/verify.mjs --cli-only` runs CLI positive/negative smoke. `node scripts/build-playground.mjs` and `node scripts/verify-playground.mjs` compile/test the real browser module. Native additionally needs a C compiler; CI runs it on Linux/macOS. `node scripts/verify-registry.mjs <new-directory>` installs the exact module version from `moon.mod`, never a local path. Honor `MOON_TOOLCHAIN_ROOT` before `MOON_HOME` when using an SDK separate from the authenticated CLI home. See [0.4.0 release notes](docs/RELEASE_0.4.0.md).
+`node scripts/verify-targets.mjs wasm-gc wasm js` checks debug/release and six examples with warnings denied. `node scripts/verify.mjs --cli-only` runs CLI positive/negative smoke. `node scripts/build-playground.mjs` and `node scripts/verify-playground.mjs` compile/test the real browser module. Native additionally needs a C compiler; CI runs it on Linux/macOS. `node scripts/verify-registry.mjs <new-directory>` installs the exact module version from `moon.mod` from the registry. Honor `MOON_TOOLCHAIN_ROOT` before `MOON_HOME` when using an SDK separate from the authenticated CLI home. See the [0.4.1 release notes](docs/RELEASE_0.4.1.md).
 
 ## Tests and behavior changes
 

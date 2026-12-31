@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 — 2026-12-31
 
 - Preserve attachment byte counts in JSON Feed when integers use decimal or exponent notation, and reject fractional counts at their original precision.
 - Keep inline Atom MIME text and HTML in normalized feed items. XML bodies and external content remain accessible through the strict Atom document API.
 - Check MoonBit formatting in Linux CI alongside the existing cross-platform check, build and test matrix.
+- Extend the independent registry verification to cover both fixes and rejection of fractional attachment sizes through the public API.
 
 ## 0.4.0 — 2026-12-30
 
