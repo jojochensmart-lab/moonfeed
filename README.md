@@ -2,7 +2,7 @@
 
 **RSS 2.0, Atom 1.0 and JSON Feed 1.1 — one typed MoonBit model.**
 
-[Try the online Playground](https://jojochensmart-lab.github.io/moonfeed/) · [Mooncakes](https://mooncakes.io/docs/joanna/moonfeed) · [API and compatibility](docs/API_COMPATIBILITY.md) · [Release notes](docs/RELEASE_0.4.0.md)
+[Try the online Playground](https://jojochensmart-lab.github.io/moonfeed/) · [Mooncakes 0.4.0](https://mooncakes.io/docs/joanna/moonfeed%400.4.0) · [API and compatibility](docs/API_COMPATIBILITY.md) · [Acceptance evidence](https://github.com/jojochensmart-lab/moonfeed/blob/main/docs/FINAL_ACCEPTANCE_2026_12.md)
 
 MoonFeed handles the differences between feed formats so readers, aggregators and developer tools can work with a common `Feed`. It parses supplied text without HTTP requests or third-party packages. The browser Playground uses the actual compiled MoonBit implementation; files stay on your device.
 
@@ -158,7 +158,9 @@ node scripts/verify-playground.mjs
 node scripts/verify-targets.mjs native
 ```
 
-MoonFeed 0.4.0 has 247 tests per target and mode. The target script runs check/test/build in debug **and release**, rejects warnings and runs six examples. CI covers Linux/Windows/macOS for the portable targets and Linux/macOS for native. The six runnable examples are `examples/jsonfeed`, `rss`, `atom_feed`, `atom` (independent Entry), `basic` (detection/model), and `errors`. Exact registry reproduction: `node scripts/verify-registry.mjs <new-directory>`.
+The main branch has 250 tests per target and mode. The target script runs check/test/build in debug **and release**, rejects warnings and runs six examples. CI covers Linux/Windows/macOS for the portable targets and Linux/macOS for native. The six runnable examples are `examples/jsonfeed`, `rss`, `atom_feed`, `atom` (independent Entry), `basic` (detection/model), and `errors`.
+
+The [published 0.4.0 release](docs/RELEASE_0.4.0.md) has 247 tests per target and mode. To reproduce an independent installation of that package, run `node scripts/verify-registry.mjs <new-directory>`. See the [changelog](CHANGELOG.md) for fixes available on main.
 
 ## Limits and safety
 

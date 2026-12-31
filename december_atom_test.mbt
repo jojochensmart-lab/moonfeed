@@ -61,3 +61,23 @@ test "December Atom strict required date singleton and extension isolation" {
   })
   assert_true(duplicate is @atom.InvalidRequiredField("entry.updated", _))
 }
+
+///|
+test "Atom normalizes inline MIME text and HTML content" {
+  let entries =
+    #|<entry><id>urn:plain</id><title>Plain</title><updated>2026-12-30T10:30:00Z</updated><content type='TEXT/PLAIN; charset=UTF-8'>a &amp; b</content></entry>
+    #|<entry><id>urn:html</id><title>HTML</title><updated>2026-12-30T10:30:00Z</updated><content type='text/html'>&lt;b&gt;body&lt;/b&gt;</content></entry>
+    #|<entry><id>urn:remote</id><title>Remote</title><updated>2026-12-30T10:30:00Z</updated><summary>Remote text</summary><content type='text/plain' src='https://example.org/body'/></entry>
+    #|<entry><id>urn:xml</id><title>XML</title><updated>2026-12-30T10:30:00Z</updated><content type='text/xml'><data xmlns='urn:data'>42</data></content></entry>
+    #|<entry><id>urn:markdown</id><title>Markdown</title><updated>2026-12-30T10:30:00Z</updated><content type='text/markdown'>**body**</content></entry>
+  let source = strict_feed_xml(entries)
+  ignore(@moonfeed.parse_atom_document(source))
+  let items = @moonfeed.parse(source).items
+  assert_eq(items[0].content_text, Some("a & b"))
+  assert_eq(items[0].content_html, None)
+  assert_eq(items[1].content_text, None)
+  assert_eq(items[1].content_html, Some("<b>body</b>"))
+  assert_eq(items[2].content_text, None)
+  assert_eq(items[3].content_text, None)
+  assert_eq(items[4].content_text, Some("**body**"))
+}

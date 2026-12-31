@@ -34,6 +34,11 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $compiler -notmatch '^v1\.0\.0-rc3\+59b6157b9(?:\s|$)') {
             throw "Unexpected acceptance compiler: $compiler"
           }
+      - name: Check MoonBit formatting
+        if: runner.os == 'Linux'
+        run: |
+          moon fmt
+          git diff --exit-code
       - name: Debug and release, three portable targets and six examples
         run: node scripts/verify-targets.mjs wasm-gc wasm js
       # Use one macOS ARM runner for all four targets. The RC3 Intel archive is unavailable.

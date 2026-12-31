@@ -117,9 +117,8 @@ fn tags(
 }
 
 ///|
-// Interpret an integer-valued JSON number without rounding a retained large
-// integer lexeme through Double. Rescale decimal/exponent notation before the
-// checked UInt64 accumulation; no allocation is proportional to the exponent.
+// Interpret the original JSON number without rounding it through Double.
+// Rescale decimal/exponent notation before the checked UInt64 accumulation.
 fn attachment_size(value : Json, path : String) -> UInt64 raise ParseError {
   guard value is Number(_, ..) else { raise InvalidType(path, "number") }
   let chars = value.stringify().to_array()
@@ -293,7 +292,7 @@ pub fn parse(input : String) -> @model.Feed raise ParseError {
   } else {
     input
   }
-  let value = @json.parse(normalized) catch {
+  let value = @json.parse(normalized, preserve_number_repr=true) catch {
     error => raise InvalidJson(error.to_string())
   }
   let fields = object(value, "$")

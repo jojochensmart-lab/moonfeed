@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Preserve attachment byte counts in JSON Feed when integers use decimal or exponent notation, and reject fractional counts at their original precision.
+- Keep inline Atom MIME text and HTML in normalized feed items. XML bodies and external content remain accessible through the strict Atom document API.
+- Check MoonBit formatting in Linux CI alongside the existing cross-platform check, build and test matrix.
+
 ## 0.4.0 — 2026-12-30
 
 - Recognize RSS/Podcast extension elements by namespace URI and local name using the shared NamespaceReader; reject undeclared prefixes, duplicate expanded attributes and invalid namespace declarations.
@@ -11,13 +17,9 @@
 - Pin compiler/core to 1.0.0-rc3+59b6157b9; add debug/release, macOS and native library CI plus CI-gated GitHub Pages deployment.
 - Retain the explicit RFC audit limits: 25 PASS / 2 PARTIAL / 0 FAIL. No external XML resources or third-party parser dependency added.
 
-## Unreleased
-
-No additional unreleased runtime changes. Post-publication documentation confirms the immutable 0.3.2 release.
+## 0.3.2 — 2026-11-30
 
 - Documentation: use let-bound inputs in four README examples to avoid RC1 multiline-string deprecation. Independently compile those examples against registry 0.3.2 alongside the retained 17 integration cases (21 per target, zero compiler warnings). The published ZIP and tag remain unchanged.
-
-## 0.3.2 — 2026-11-30
 
 - Fix RFC 4287 XML content processing before generic text/*, including text/xml and text/*+xml; retain mixed markup and plain text restrictions. Four focused public API regressions bring the retained 222 cases to 226.
 - Exclude historical machine-path audit documents and application materials from future ZIPs; retain originals on GitHub. Audit archive contents and source hashes without publishing during CI.
